@@ -1,4 +1,5 @@
 # Publishes the website to GitHub Pages when its files change on main.
+# Needs the repository setting Pages > Source to be "GitHub Actions".
 name: Publish website
 
 on:
