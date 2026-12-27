@@ -247,6 +247,7 @@ The word is always present. Status (accepted, dismissed, investigate) is text wi
 - **Starting severity:** Major when the ratio is below two thirds of what it needs, otherwise Minor. The person can change it, and only a person sets Critical.
 - **Long screenshots:** shown at column width, never shrunk to fit the window. From 960px the findings stay in view while the screenshot scrolls, and the connector follows.
 - **Privacy:** everything stays in the tab. The page says that closing it loses the review, and the browser asks before leaving once a finding exists.
+- **Not published yet.** The public website leaves this page out until the AI review opens. `.github/collect-site.sh` lists every file that is published.
 - **Not linked from the website yet.** The AI review is marked "Not available yet" here unless the review service answers that it is ready.
 
 **AI review, on the review page**
