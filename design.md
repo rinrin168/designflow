@@ -1,6 +1,6 @@
 # DesignFlow design system
 
-Direction: **Spec overlay**. Chosen by the founder on 26 December 2026.
+Direction: **Spec overlay**, chosen by the founder on 26 December 2026. The interface was redesigned on 27 December 2026 from current references on Mobbin. See References.
 
 This file is the single source of truth for the website. Every page, component, asset and animation follows it. If something here is wrong, change this file first and the site second.
 
@@ -62,10 +62,10 @@ All values are OKLCH and sit inside sRGB. Neutrals are tinted towards the accent
 
 | Role | Token | Value | Contrast on background |
 |---|---|---|---|
-| Background, artboard | `--bg` | `oklch(0.965 0.004 350)` | |
-| Surface, sheet | `--surface` | `oklch(0.99 0.002 350)` | |
+| Background, page | `--bg` | `oklch(0.985 0.002 350)` | |
+| Surface, panel | `--surface` | `oklch(0.995 0.001 350)` | |
 | Elevated surface | `--elevated` | `--surface` with the elevation shadow | |
-| Sunken surface | `--sunken` | `oklch(0.93 0.007 350)` | |
+| Stage, the soft frame around product | `--sunken` | `oklch(0.95 0.004 350)` | |
 | Primary text, ink | `--ink` | `oklch(0.23 0.025 350)` | 15.3:1 |
 | Secondary text, graphite | `--soft` | `oklch(0.47 0.02 350)` | 6.2:1 |
 | Muted text | `--muted` | `oklch(0.53 0.018 350)` | 4.8:1 |
@@ -88,7 +88,7 @@ Elevation shadow: `0 1px 0 var(--edge), 0 18px 40px -24px oklch(0.23 0.025 350 /
 - Success, warning and error show results and states only: a contrast pass, a near miss, a failed file. Never decoration.
 - Severity is never colour alone. See Badges.
 - Reviewed interfaces, such as the sample checkout, use neutral slate so that magenta always means "DesignFlow drew this".
-- One dark band is allowed on the page: `--ink` as a background, for the final call to action or the footer. On it, accent text is not used for body copy.
+- One dark panel is allowed on the page: `--ink` as a rounded stage, for the closing section. On it, accent text is not used for body copy.
 
 ---
 
@@ -96,7 +96,7 @@ Elevation shadow: `0 1px 0 var(--edge), 0 18px 40px -24px oklch(0.23 0.025 350 /
 
 | Role | Face | Weights |
 |---|---|---|
-| Display | Archivo, width axis at 112% | 650 |
+| Display | Archivo, normal width | 560 |
 | Body | Atkinson Hyperlegible Next | 400, 600 |
 | Utility | Atkinson Hyperlegible Mono | 400, 600 |
 
@@ -106,8 +106,8 @@ Atkinson Hyperlegible was drawn for readers with low vision, which suits a tool 
 
 | Token | Size | Line height | Letter spacing | Use |
 |---|---|---|---|---|
-| `--t-hero` | `clamp(2.75rem, 7vw, 6.5rem)` | 0.95 | -0.04em | Hero headline, once |
-| `--t-h2` | `clamp(2rem, 4.2vw, 3.75rem)` | 1.0 | -0.035em | Section headings |
+| `--t-hero` | `clamp(2.75rem, 6.4vw, 5.75rem)` | 0.98 | -0.04em | Hero headline, once |
+| `--t-h2` | `clamp(2rem, 3.6vw, 3.25rem)` | 1.05 | -0.035em | Section headings |
 | `--t-h3` | `clamp(1.25rem, 1.8vw, 1.625rem)` | 1.15 | -0.015em | Step and capability names |
 | `--t-value` | `clamp(2.5rem, 5vw, 4.5rem)` | 1.0 | -0.04em | A measured value |
 | `--t-lead` | `clamp(1.125rem, 1.4vw, 1.375rem)` | 1.45 | 0 | Hero description, section openings |
@@ -135,10 +135,10 @@ Atkinson Hyperlegible was drawn for readers with low vision, which suits a tool 
 - **Page margins:** `clamp(20px, 4vw, 56px)`.
 - **Section spacing:** `clamp(80px, 11vw, 168px)`. Vary it. Sections that belong together sit closer.
 - **Component spacing:** 4px base: 4, 8, 12, 16, 24, 32, 48, 64, 96.
-- **Corners:** 2px on controls and product UI, 0 elsewhere. No pills.
+- **Corners:** the interface is rounded and the evidence is square. Controls 10px, panels 14px, stages 24px. Bounding boxes, finding numbers and guides keep hard corners, so a measurement always looks exact. No pills.
 - **Breakpoints:** 640, 960, 1200px.
 
-**Composition:** an off-centre artboard. Text starts at the left margin, and evidence sits wherever its guide lands. Sections are separated by space and scale, not by rules or boxes. No two neighbouring sections share a layout.
+**Composition:** open near-white pages with product shown on soft **stages**. A stage is a large rounded `--sunken` area holding separate rounded panels. Text starts at the left margin. No two neighbouring sections share a layout.
 
 **Mobile**
 
@@ -200,12 +200,16 @@ With `prefers-reduced-motion`, everything appears in its final state.
 
 ## 8. Components
 
-**Navigation:** wordmark on the left, three text links, main action on the right. On `--bg`, with no border at the top of the page. From 960px it stays in view and settles onto `--surface` with an `--edge` border once the hero has passed. Its button is outlined while another primary button is in view, and filled with the accent otherwise. Below 960px it scrolls away, and links move into a menu opened by a labelled button.
+**Navigation:** wordmark on the left, three text links, main action on the right. On `--bg`, with no border at the top of the page. From 960px it stays in view and settles onto `--surface` with an `--edge` border once the hero has passed. It is one row on the page background. Its button is outlined while another primary button is in view, and filled with the accent otherwise. Below 960px it scrolls away, and links move into a menu opened by a labelled button.
+
+**Start panel, in the hero:** the tool comes first. A visitor chooses or drops a screenshot at the top of the home page and lands on the review page with it already loaded. The browser hands the file over through its own local storage and removes it as soon as the review page has it. Nothing is sent. File errors appear in the panel.
+
+**Steps:** a list on the left, one step open at a time, with a live product fragment for that step on a stage at the right. Below 960px the fragment sits inside the open step.
 
 **Buttons**
 
-- Primary: `--accent` fill, `--on-accent` text, 600 weight, 48px tall, 2px corners. Hover and pressed: `--accent-deep`. One per view.
-- Secondary: 1.5px `--ink` outline and ink text. Hover: ink fill with light text.
+- Primary: `--accent` fill, `--on-accent` text, 600 weight, 48px tall, 10px corners. Hover and pressed: `--accent-deep`. One per view.
+- Secondary: 1.5px `--control` outline and ink text. Hover: `--sunken` fill.
 - Quiet, inside the product: text on `--surface` with a `--control` border.
 - Labels state the action: "Check a screenshot's contrast", never "Get started". A label never suggests more than the site can do today.
 
@@ -223,7 +227,7 @@ With `prefers-reduced-motion`, everything appears in its final state.
 
 The word is always present. Status (accepted, dismissed, investigate) is text with a small shape, never a coloured pill.
 
-**Input fields:** `--surface` fill, 1.5px `--control` border, 2px corners, 48px tall, visible label above. Errors appear below in `--error` and say how to fix the problem.
+**Input fields:** `--surface` fill, 1.5px `--control` border, 10px corners, 48px tall, visible label above. Errors appear below in `--error` and say how to fix the problem.
 
 **Feature sections:** each capability is shown beside the piece of product it describes. No icon grid and no equal cards. Smaller capabilities are rows: name, explanation, then a real fragment such as a live region size.
 
@@ -328,16 +332,15 @@ Step 4 decision, 26 December 2026: no generated images are needed. The product v
 
 **Demonstration, as agreed with the founder**
 
-1. **Sample review:** the hero workspace, using the checkout example. Visitors can open findings, accept, dismiss or investigate them, and add a note. Their decisions appear in the report preview. Labelled illustrative.
+1. **Sample review:** the workspace below the hero, using the checkout example. Visitors can open findings, accept, dismiss or investigate them, and add a note. Their decisions appear in the report preview. Labelled illustrative.
 2. **One real check:** visitors load their own screenshot, pick a text colour and a background colour, and get the actual contrast ratio with its WCAG AA result. It runs in the browser. Nothing is uploaded or stored, and the page says so.
-3. The AI review is shown as **not available yet**: under the hero buttons, in step 3, beside the AI capabilities, next to the check and in the footer. Copy about it uses the future tense until it ships. No fake analysis and no fake success.
+3. The AI review is shown as **not available yet**: in the hero start panel, in step 3, beside the AI capabilities, next to the check and in the footer. Copy about it uses the future tense until it ships. No fake analysis and no fake success.
 
 **The sample scene:** a mobile checkout page. Finding 1 is the delivery note at 2.8:1, where WCAG AA asks for 4.5:1. Severity Major, measured, with a darker grey suggested.
 
 **Trust:** visible evidence, a plain account of what is measured and what is AI, a clear list of planned features, and the live check itself.
 
-**Works on the site now:** the contrast check on a visitor's own screenshot. Linking findings to evidence, deciding on findings and exporting a report work on the illustrative sample only, and the copy says "Works on the sample for now" in steps 4 and 5 and in the matching capability rows.
-**Works on `review.html`, not announced on the website yet:** a contrast review of a person's own screenshot, with editable findings, decisions, notes and a printable report. The website copy changes when the founder approves opening it.
+**Works now, on a visitor's own screenshot:** the automatic contrast check, editable findings linked to evidence, decisions, notes and a printable report. The copy says "Works today for contrast" beside these, because other kinds of finding need the AI review.
 **In the MVP, not available yet:** AI visual review.
 **Planned:** public URL capture, DOM-based checks with axe-core, version comparison, improvement wireframes, team workspaces, Jira and Linear.
 
@@ -361,7 +364,14 @@ Step 4 decision, 26 December 2026: no generated images are needed. The product v
 
 ## 13. References
 
-The founder supplied no external references or brand assets. The direction draws on:
+The founder asked for a modern interface based on Mobbin, 27 December 2026. Layout ideas taken from its public pages, never their artwork, copy or code:
+
+- Firecrawl: the working tool sits in the hero.
+- Front: a soft outer shell with separate rounded panels inside, for the workspace.
+- A forecasting product's feature section: a list of steps beside one live panel.
+- Mobbin: near-white pages, medium-weight headings and large rounded stages.
+
+The direction also draws on:
 
 - Measurement guides and smart guides in interface design tools.
 - Redline specifications from design to developer handoff.

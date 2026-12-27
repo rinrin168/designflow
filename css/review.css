@@ -8,7 +8,7 @@
 .field > label, .field legend { display: block; padding: 0; margin-bottom: 8px; font-weight: 600; }
 .field :is(input[type="text"], input[type="password"], select, textarea) {
   display: block; width: 100%; min-height: 48px; padding: 10px 12px; font: inherit; color: inherit;
-  border: 1.5px solid var(--control); border-radius: 2px; background: var(--surface);
+  border: 1.5px solid var(--control); border-radius: var(--r-control); background: var(--surface);
 }
 .field textarea[id] { min-height: 116px; resize: vertical; }
 .field [aria-invalid="true"] { border-color: var(--error); }
@@ -36,10 +36,11 @@
 .rv-head { display: grid; grid-template-columns: 1fr minmax(260px, 400px); gap: 16px 48px; align-items: end; margin-bottom: 32px; }
 .rv-head .caption { margin-top: 12px; overflow-wrap: anywhere; }
 .rv-body { grid-template-columns: minmax(0, 1fr) 420px; }
-.rv-canvas { background: var(--sunken); min-width: 0; }
+.rv-canvas { background: var(--surface); border-radius: var(--r-panel); min-width: 0; }
+.setup .tool { box-shadow: var(--lift); border-radius: var(--r-stage); }
 .rv-bar {
   position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 8px 16px; min-height: 68px; padding: 12px 20px;
-  background: var(--surface); border-bottom: 1px solid var(--edge);
+  background: var(--surface); border-bottom: 1px solid var(--edge); border-radius: var(--r-panel) var(--r-panel) 0 0;
 }
 .rv-bar .picker-step { flex: 1; }
 .rv-bar .picker-step:empty { display: none; }
@@ -68,7 +69,7 @@
 /* AI review */
 .rv-bar { flex-wrap: wrap; }
 .rv-bar .picker-step { min-width: 180px; }
-.consent { width: min(520px, calc(100vw - 32px)); padding: clamp(20px, 4vw, 32px); border: 1px solid var(--edge); background: var(--surface); color: var(--ink); }
+.consent { width: min(520px, calc(100vw - 32px)); padding: clamp(20px, 4vw, 32px); border: 0; border-radius: var(--r-stage); box-shadow: var(--lift); background: var(--surface); color: var(--ink); }
 .consent::backdrop { background: oklch(0.23 0.025 350 / 0.55); }
 .consent form { display: grid; gap: 18px; }
 .consent .ws-heading { font-size: 1.25rem; }
@@ -90,7 +91,6 @@
 .rv-passed ul { display: grid; }
 .pair-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--edge); }
 .pair-row small { display: block; font-size: var(--t-ui); color: var(--soft); }
-.pair-swatch { display: grid; place-items: center; height: 36px; font-weight: 600; outline: 1px solid var(--edge); outline-offset: -1px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .rv-passed .field-help { padding: 12px 0 20px; }
 .sheet-checked { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--edge); }
 .sheet-checked ul { margin-top: 16px; }

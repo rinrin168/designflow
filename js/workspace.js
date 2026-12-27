@@ -6,6 +6,7 @@ import { LABELS, ACTIONS, linkHover, summarise } from './review.js';
 import { scan, groupByColour, problems } from './scan.js';
 import { twoColours } from './measure.js';
 import { aiReady, runAi } from './ai.js';
+import { collect } from './handoff.js';
 
 // Beyond this a browser may refuse or blur the canvas, and a blurred pixel is a wrong measurement.
 const MAX_PIXELS = 16_777_216, MAX_SIDE = 8192;
@@ -66,6 +67,8 @@ async function readFile(file) {
 }
 fileInput.addEventListener('change', () => { load(fileInput.files[0]); fileInput.value = ''; });
 dropTarget($('[data-drop]'), $('[data-drop]'), load);
+// A screenshot chosen on the home page is already here. The next question is its name.
+collect().then(file => { if (file && !image) { load(file); nameInput.focus({ preventScroll: true }); } });
 
 form.addEventListener('submit', async e => {
   e.preventDefault();

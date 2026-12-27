@@ -160,16 +160,15 @@ export function gaps() {
   }));
 }
 
-/** One continuous connector through the five steps. */
+/** Five steps, one open at a time, each beside its own piece of product. */
 export function steps() {
-  const root = $('[data-steps]'), items = $$('.artefact', root), paths = wires(root, items.length - 1);
-  onLayout(() => {
-    const stacked = getComputedStyle(root).gridTemplateColumns.split(' ').length === 1;
-    paths.forEach((path, i) => {
-      const a = rel(items[i], root), b = rel(items[i + 1], root);
-      path.setAttribute('d', stacked
-        ? elbow(a.x, a.midY, 2, b.x, b.midY)
-        : elbow(a.right, a.midY, b.x - 18, b.x, b.midY));
-    });
+  const root = $('[data-steps]'), wide = matchMedia('(min-width: 960px)');
+  // Beside the list there is always one panel, so the open step cannot be closed there.
+  $$('summary', root).forEach(s => s.addEventListener('click', e => { if (wide.matches && s.parentElement.open) e.preventDefault(); }));
+  wide.addEventListener('change', () => { if (wide.matches && !$('details[open]', root)) $('details', root).open = true; });
+  $$('[data-pair]', root).forEach(swatch => {
+    const { color, backgroundColor } = getComputedStyle(swatch), ratio = contrast(fromCss(color), fromCss(backgroundColor));
+    $('[data-pair-ratio]', swatch.parentElement).textContent = formatRatio(ratio);
+    $('[data-pair-verdict]', swatch.parentElement).textContent = ratio >= 4.5 ? 'Meets AA' : 'Falls short';
   });
 }

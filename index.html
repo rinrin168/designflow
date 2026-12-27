@@ -48,21 +48,29 @@
   <!-- Hero -->
   <section class="hero wrap" id="top">
     <div class="hero-head">
+    <div class="hero-text">
       <div class="hero-title">
         <h1 id="headline"><span>Evidence over</span> <span>opinions.</span></h1>
         <span class="dim dim-x" data-dim="#headline" aria-hidden="true"></span>
       </div>
       <div class="hero-intro">
         <p class="lead">DesignFlow turns a website screenshot into a structured UX review, with evidence for every finding.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="review.html">Check a screenshot's contrast</a>
-          <a class="btn btn-secondary" href="#report">See a sample report</a>
-        </div>
-        <div class="availability">
-          <p><strong>Contrast check</strong> Works here now</p>
-          <p><strong>AI review</strong> Not available yet</p>
-        </div>
+        <div class="actions"><a class="btn btn-secondary" href="#report">See a sample report</a></div>
       </div>
+    </div>
+    <div class="start" data-start>
+      <noscript><p>The check runs in your browser and needs JavaScript. Turn it on and reload to check a screenshot.</p></noscript>
+      <div class="drop" data-start-drop>
+        <input class="sr" type="file" id="start-file" accept="image/png,image/jpeg,image/webp" aria-describedby="start-help start-error">
+        <label class="btn btn-primary" for="start-file">Choose a screenshot</label>
+        <p id="start-help"><span class="mouse-only">Or drop one here.</span> PNG, JPEG or WebP, up to 10 MB. It is not sent to a server.</p>
+      </div>
+      <p class="tool-error" id="start-error" role="alert" hidden></p>
+      <div class="availability">
+        <p><strong>Contrast check</strong> Works here now</p>
+        <p><strong>AI review</strong> Not available yet</p>
+      </div>
+    </div>
     </div>
 
     <div class="workspace" data-workspace role="group" aria-label="Sample review workspace">
@@ -178,34 +186,57 @@
     <h2 id="how-title">From screenshot to report in five steps</h2>
     <ol class="steps" data-steps>
       <li>
-        <p class="artefact">checkout-mobile.png</p>
-        <h3>Submit a screenshot</h3>
-        <p class="caption">Image in, context added</p>
-        <p>Upload the screen and say what it is, such as a checkout page for mobile users. The review can then judge it against its purpose.</p>
+        <details name="step" open>
+          <summary><span class="step-n" aria-hidden="true">1</span><h3>Submit a screenshot</h3></summary>
+          <p>Upload the screen and say what it is, such as a checkout page for mobile users. The review can then judge it against its purpose.</p>
+          <div class="step-visual">
+            <div class="fragment upload"><div class="shop shop-crop" data-clone="lines total code card note pay" aria-hidden="true"></div><dl class="facts"><div><dt>Screenshot</dt><dd>checkout-mobile.png</dd></div><div><dt>Page</dt><dd>Checkout page</dd></div><div><dt>Made for</dt><dd>Mobile users</dd></div></dl></div>
+          </div>
+        </details>
       </li>
       <li>
-        <p class="artefact"><span data-ratio="current">2.8:1</span> measured</p>
-        <h3>Run measured checks</h3>
-        <p class="caption">Calculated, not guessed</p>
-        <p>Contrast is worked out from the colours in the image. The same colours always give the same ratio, whoever runs the check.</p>
+        <details name="step">
+          <summary><span class="step-n" aria-hidden="true">2</span><h3>Run measured checks</h3></summary>
+          <p>Contrast is worked out from the colours in the image. The same colours always give the same ratio, whoever runs the check.</p>
+          <div class="step-visual">
+            <ul class="fragment pairs">
+              <li><span class="pair-swatch sw-note" data-pair aria-hidden="true">Aa</span><span>Delivery note</span><b data-pair-ratio>2.8:1</b><small data-pair-verdict>Falls short</small></li>
+              <li><span class="pair-swatch sw-label" data-pair aria-hidden="true">Aa</span><span>Field labels</span><b data-pair-ratio>6.9:1</b><small data-pair-verdict>Meets AA</small></li>
+              <li><span class="pair-swatch sw-pay" data-pair aria-hidden="true">Aa</span><span>Pay button</span><b data-pair-ratio>13.4:1</b><small data-pair-verdict>Meets AA</small></li>
+            </ul>
+          </div>
+        </details>
       </li>
       <li>
-        <p class="artefact">High confidence</p>
-        <h3>Add AI observations</h3>
-        <p class="caption">Judgement, with confidence shown</p>
-        <p><strong>Not available yet.</strong> The AI will comment on what a formula cannot settle, such as hierarchy and spacing. Each observation will state its confidence, so you know what to question.</p>
+        <details name="step">
+          <summary><span class="step-n" aria-hidden="true">3</span><h3>Add AI observations</h3></summary>
+          <p><strong>Not available yet.</strong> The AI will comment on what a formula cannot settle, such as hierarchy and spacing. Each observation will state its confidence, so you know what to question.</p>
+          <div class="step-visual">
+            <div class="fragment"><div class="shop shop-crop" data-clone="code pay" aria-hidden="true"></div><p class="fragment-note"><strong>Apply competes with Pay</strong><br>AI observation, high confidence</p></div>
+          </div>
+        </details>
       </li>
       <li>
-        <p class="artefact" data-summary>3 open</p>
-        <h3>Review each finding</h3>
-        <p class="caption">You make the call</p>
-        <p><strong>Works on the sample for now.</strong> Accept it, dismiss it or mark it to investigate, and add a note. Deliberate design choices stay deliberate.</p>
+        <details name="step">
+          <summary><span class="step-n" aria-hidden="true">4</span><h3>Review each finding</h3></summary>
+          <p><strong>Works today for contrast.</strong> Accept it, dismiss it or mark it to investigate, and add a note. Deliberate design choices stay deliberate.</p>
+          <div class="step-visual">
+            <ul class="fragment pairs verdicts">
+              <li><span class="index" aria-hidden="true">1</span><span>Delivery note is hard to read</span><span class="status" data-status="1">Open</span></li>
+              <li><span class="index" aria-hidden="true">2</span><span>Apply competes with Pay</span><span class="status" data-status="2">Open</span></li>
+              <li><span class="index" aria-hidden="true">3</span><span>Total is detached from the order</span><span class="status" data-status="3">Open</span></li>
+            </ul>
+          </div>
+        </details>
       </li>
       <li>
-        <p class="artefact">Report, 3 findings</p>
-        <h3>Export the report</h3>
-        <p class="caption">One document to share</p>
-        <p><strong>Works on the sample for now.</strong> Findings, evidence and decisions stay together. Designers, developers and clients all read the same version.</p>
+        <details name="step">
+          <summary><span class="step-n" aria-hidden="true">5</span><h3>Export the report</h3></summary>
+          <p><strong>Works today for contrast.</strong> Findings, evidence and decisions stay together. Designers, developers and clients all read the same version.</p>
+          <div class="step-visual">
+            <div class="fragment"><p class="sheet-brand">DesignFlow</p><p class="fragment-title">UX review: checkout page</p><dl class="facts"><div><dt>Findings</dt><dd data-summary>3 open</dd></div><div><dt>Format</dt><dd>PDF or print</dd></div></dl></div>
+          </div>
+        </details>
       </li>
     </ol>
   </section>
@@ -244,9 +275,9 @@
 
     <ul class="cap-rows">
       <li><h3>AI-assisted explanations</h3><p><strong>Not available yet.</strong> Each observation will say what was noticed, why it may matter and what to try, in plain language.</p><p class="cap-proof">AI observation, high confidence</p></li>
-      <li><h3>Evidence panel</h3><p><strong>Works on the sample for now.</strong> Findings link to the part of the screenshot they describe, so everyone looks at the same thing.</p><p class="cap-proof"><span class="index" aria-hidden="true">1</span> <span data-region-size="1">Region 1</span></p></li>
-      <li><h3>Finding management</h3><p><strong>Works on the sample for now.</strong> Accept, dismiss, investigate or annotate each finding. The tool suggests, and your team decides.</p><p class="cap-proof" data-summary>3 open</p></li>
-      <li><h3>Report export</h3><p><strong>Works on the sample for now.</strong> A structured document with the evidence, severity and status of each finding, ready to send.</p><p class="cap-proof"><a href="#report">Read the sample report</a></p></li>
+      <li><h3>Evidence panel</h3><p><strong>Works today for contrast.</strong> Findings link to the part of the screenshot they describe, so everyone looks at the same thing.</p><p class="cap-proof"><span class="index" aria-hidden="true">1</span> <span data-region-size="1">Region 1</span></p></li>
+      <li><h3>Finding management</h3><p><strong>Works today for contrast.</strong> Accept, dismiss, investigate or annotate each finding. The tool suggests, and your team decides.</p><p class="cap-proof" data-summary>3 open</p></li>
+      <li><h3>Report export</h3><p><strong>Works today for contrast.</strong> A structured document with the evidence, severity and status of each finding, ready to send.</p><p class="cap-proof"><a href="#report">Read the sample report</a></p></li>
     </ul>
   </section>
 
@@ -327,8 +358,8 @@
   </section>
 
   <!-- Call to action with the live contrast check -->
-  <section class="check" id="check" aria-labelledby="check-title">
-    <div class="wrap check-grid">
+  <section class="check wrap" id="check" aria-labelledby="check-title">
+    <div class="check-grid">
       <div class="check-text">
         <h2 id="check-title">Check one pair of&nbsp;colours</h2>
         <p class="lead">Pick a text colour and the colour behind it. You get the contrast ratio, the WCAG result and a suggested colour if it falls short.</p>

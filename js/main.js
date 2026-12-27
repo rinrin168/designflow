@@ -1,6 +1,8 @@
 import { $, $$, drawOnView, textWidthGuides } from './guides.js';
 import { cloneParts, workspace, decisions, closeup, gaps, steps } from './review.js';
 import { contrastCheck } from './check.js';
+import { openImage, dropTarget } from './picker.js';
+import { leave, collect } from './handoff.js';
 
 cloneParts();
 decisions();
@@ -11,10 +13,25 @@ steps();
 textWidthGuides();
 contrastCheck();
 
-drawOnView($$('.hero-title, .workspace, .steps, .gap-study, .closeup'), el => {
+drawOnView($$('.hero-title, .workspace, .gap-study, .closeup'), el => {
   // After the opening sequence, later selections redraw without the long delays.
   if (el.matches('.workspace')) setTimeout(() => el.classList.add('settled'), 1800);
 });
+
+// The hero takes a screenshot straight to the review page.
+const startFile = $('#start-file'), startError = $('#start-error');
+async function begin(file) {
+  if (!file) return;
+  startError.hidden = true;
+  try { (await openImage(file)).close(); }
+  catch (e) { startError.textContent = e.message; startError.hidden = false; return; }
+  // Without storage the review page still opens, and asks for the file again.
+  await leave(file).catch(() => {});
+  location.href = 'review.html';
+}
+startFile.addEventListener('change', () => { begin(startFile.files[0]); startFile.value = ''; });
+dropTarget($('[data-start]'), $('[data-start-drop]'), begin);
+collect(); // clears a screenshot that never reached the review page
 
 $('[data-print]').addEventListener('click', () => window.print());
 // The printed file is named after the report, not the website.
