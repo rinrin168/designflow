@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DesignFlow: evidence over opinions</title>
+<meta name="description" content="DesignFlow turns a website screenshot into a structured UX review, with evidence for every finding.">
+<meta name="theme-color" content="#f6f2f4">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DesignFlow">
+<meta property="og:title" content="DesignFlow: evidence over opinions">
+<meta property="og:description" content="DesignFlow turns a website screenshot into a structured UX review, with evidence for every finding.">
+<!-- Before launch: put the live domain in front of this path. Link previews need a full https address. -->
+<meta property="og:image" content="assets/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Evidence over opinions. A pale delivery note on a checkout page is outlined and linked to its measured contrast of 2.8:1. WCAG AA asks for 4.5:1.">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/product.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" data-nav>
+  <div class="nav-inner wrap">
+  <a class="wordmark" href="#top" aria-label="DesignFlow, back to top">DesignFlow</a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+  <nav id="nav-links" aria-label="Main">
+    <a href="#how">How it works</a>
+    <a href="#example">Example finding</a>
+    <a href="#report">Sample report</a>
+    <a class="btn btn-secondary btn-small" href="#check">Upload your first screenshot</a>
+  </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Hero -->
+  <section class="hero wrap" id="top">
+    <div class="hero-head">
+      <div class="hero-title">
+        <h1 id="headline"><span>Evidence over</span> <span>opinions.</span></h1>
+        <span class="dim dim-x" data-dim="#headline" aria-hidden="true"></span>
+      </div>
+      <div class="hero-intro">
+        <p class="lead">DesignFlow turns a website screenshot into a structured UX review, with evidence for every finding.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#check">Upload your first screenshot</a>
+          <a class="btn btn-secondary" href="#report">See a sample report</a>
+        </div>
+        <div class="availability">
+          <p><strong>Contrast check</strong> Works here now</p>
+          <p><strong>AI review</strong> Not available yet</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="workspace" data-workspace role="group" aria-label="Sample review workspace">
+      <div class="ws-bar">
+        <p><strong>Checkout page</strong> <span>for mobile users</span></p>
+        <p class="ws-label">Illustrative example</p>
+      </div>
+      <div class="ws-body">
+        <div class="ws-details">
+          <dl>
+            <div><dt>Screenshot</dt><dd>checkout-mobile.png</dd></div>
+            <div><dt>Page context</dt><dd>Checkout page, mobile users</dd></div>
+            <div><dt>Measured check</dt><dd>Contrast</dd></div>
+            <div><dt>AI observations</dt><dd>Hierarchy, spacing</dd></div>
+          </dl>
+        </div>
+
+        <div class="ws-canvas">
+          <div class="shop" data-shop role="img" aria-label="Screenshot of a mobile checkout page: one order line and delivery, a total of 48 pounds, a discount code field, card fields, a pale delivery note and a pay button.">
+            <div class="shop-bar">Checkout</div>
+            <div class="shop-lines" data-part="lines">
+              <div><span>Ceramic coffee dripper</span><span>£44.00</span></div>
+              <div><span>Delivery</span><span>£4.00</span></div>
+            </div>
+            <div class="shop-total" data-part="total" data-region="3"><span>Total</span><span>£48.00</span></div>
+            <div class="shop-code" data-part="code" data-region="2"><span class="shop-field">Discount code</span><span class="shop-button">Apply</span></div>
+            <div class="shop-card" data-part="card">
+              <span class="shop-field">Card number</span>
+              <span class="shop-field">Expiry</span><span class="shop-field">CVC</span>
+            </div>
+            <div class="shop-note" data-part="note"><span data-region="1">Delivery takes 3 to 5 working days</span></div>
+            <div class="shop-button shop-pay" data-part="pay">Pay £48.00</div>
+          </div>
+        </div>
+
+        <div class="ws-panel">
+          <h2 class="ws-count">3 findings</h2>
+
+          <details class="finding" name="finding" data-finding="1" open>
+            <summary>
+              <span class="index">1</span>
+              <span class="f-title">Delivery note is hard to read</span>
+              <span class="f-meta"><span class="sev sev-major">Major</span><span class="status" data-status="1">Open</span></span>
+            </summary>
+            <div class="f-body">
+              <p class="value"><span data-ratio="current">2.8:1</span> <small>needs 4.5:1</small></p>
+              <dl class="facts">
+                <div><dt>Category</dt><dd>Accessibility</dd></div>
+                <div><dt>Source</dt><dd>Measured check</dd></div>
+                <div><dt>Evidence</dt><dd data-region-size="1">Region 1</dd></div>
+              </dl>
+              <p>The text is pale grey on a near-white background. It falls below the WCAG AA minimum for text this size.</p>
+              <p><strong>Suggested improvement:</strong> darken the note until it measures at least 4.5:1.</p>
+              <div class="decide" data-decide="1"></div>
+            </div>
+          </details>
+
+          <details class="finding" name="finding" data-finding="2">
+            <summary>
+              <span class="index">2</span>
+              <span class="f-title">Apply competes with Pay</span>
+              <span class="f-meta"><span class="sev sev-major">Major</span><span class="status" data-status="2">Open</span></span>
+            </summary>
+            <div class="f-body">
+              <dl class="facts">
+                <div><dt>Category</dt><dd>Visual hierarchy</dd></div>
+                <div><dt>Source</dt><dd>AI observation, high confidence</dd></div>
+                <div><dt>Evidence</dt><dd data-region-size="2">Region 2</dd></div>
+              </dl>
+              <p>Apply and Pay share the same solid fill. An optional step looks as important as finishing the order.</p>
+              <p><strong>Suggested improvement:</strong> give Apply an outline or text style, and keep the solid fill for Pay.</p>
+              <div class="decide" data-decide="2"></div>
+            </div>
+          </details>
+
+          <details class="finding" name="finding" data-finding="3">
+            <summary>
+              <span class="index">3</span>
+              <span class="f-title">Total is detached from the order</span>
+              <span class="f-meta"><span class="sev sev-minor">Minor</span><span class="status" data-status="3">Open</span></span>
+            </summary>
+            <div class="f-body">
+              <dl class="facts">
+                <div><dt>Category</dt><dd>Spacing</dd></div>
+                <div><dt>Source</dt><dd>AI observation, medium confidence</dd></div>
+                <div><dt>Evidence</dt><dd data-region-size="3">Region 3</dd></div>
+              </dl>
+              <p>The total sits closer to the discount field than to the lines it adds up, so it can read as part of the form.</p>
+              <p><strong>Suggested improvement:</strong> move the total up to the order lines and leave the larger gap below it.</p>
+              <div class="decide" data-decide="3"></div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problem -->
+  <section class="problem wrap" aria-labelledby="problem-title">
+    <div class="problem-intro">
+      <h2 id="problem-title">Vague feedback is hard to act on</h2>
+      <p class="lead">Design reviews often run on opinion, and opinions rarely tell a developer what to change. DesignFlow exists to give each comment a place on the screen, a reason and a next step.</p>
+    </div>
+    <dl class="comments">
+      <div><dt>“Make this section cleaner.”</dt><dd>Cleaner how? It could mean spacing, alignment or less content. The designer has to guess.</dd></div>
+      <div><dt>“The spacing feels wrong.”</dt><dd>Wrong where, and by how much? A gap of <span data-gap="0">36 px</span> above the total and <span data-gap="1">12 px</span> below it is something a team can discuss.</dd></div>
+      <div><dt>“The contrast could be better.”</dt><dd>Better than what? The delivery note measures <span data-ratio="current">2.8:1</span>, and WCAG AA asks for 4.5:1. Now there is a target.</dd></div>
+    </dl>
+  </section>
+
+  <!-- How it works -->
+  <section class="how wrap" id="how" aria-labelledby="how-title">
+    <h2 id="how-title">From screenshot to report in five steps</h2>
+    <ol class="steps" data-steps>
+      <li>
+        <p class="artefact">checkout-mobile.png</p>
+        <h3>Submit a screenshot</h3>
+        <p class="caption">Image in, context added</p>
+        <p>Upload the screen and say what it is, such as a checkout page for mobile users. The review can then judge it against its purpose.</p>
+      </li>
+      <li>
+        <p class="artefact"><span data-ratio="current">2.8:1</span> measured</p>
+        <h3>Run measured checks</h3>
+        <p class="caption">Calculated, not guessed</p>
+        <p>Contrast is worked out from the colours in the image. The same colours always give the same ratio, whoever runs the check.</p>
+      </li>
+      <li>
+        <p class="artefact">High confidence</p>
+        <h3>Add AI observations</h3>
+        <p class="caption">Judgement, with confidence shown</p>
+        <p><strong>Not available yet.</strong> The AI will comment on what a formula cannot settle, such as hierarchy and spacing. Each observation will state its confidence, so you know what to question.</p>
+      </li>
+      <li>
+        <p class="artefact" data-summary>3 open</p>
+        <h3>Review each finding</h3>
+        <p class="caption">You make the call</p>
+        <p><strong>Works on the sample for now.</strong> Accept it, dismiss it or mark it to investigate, and add a note. Deliberate design choices stay deliberate.</p>
+      </li>
+      <li>
+        <p class="artefact">Report, 3 findings</p>
+        <h3>Export the report</h3>
+        <p class="caption">One document to share</p>
+        <p><strong>Works on the sample for now.</strong> Findings, evidence and decisions stay together. Designers, developers and clients all read the same version.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- Capabilities -->
+  <section class="caps wrap" aria-labelledby="caps-title">
+    <h2 id="caps-title">What a review looks at</h2>
+
+    <div class="cap cap-visual">
+      <div class="cap-text">
+        <h3>Visual review</h3>
+        <p><strong>Part of the AI review, not available yet.</strong> It will point out potential problems with hierarchy, spacing, alignment, density and readability. In this example, the total sits <span data-gap="0">36 px</span> from the order it adds up, but only <span data-gap="1">12 px</span> from the discount field.</p>
+      </div>
+      <figure class="gap-study" data-gaps>
+        <div class="shop shop-crop" data-clone="lines total code" aria-hidden="true"></div>
+        <figcaption>Gaps around the total</figcaption>
+      </figure>
+    </div>
+
+    <div class="cap cap-access">
+      <div class="cap-text">
+        <h3>Accessibility checks</h3>
+        <p>Contrast is measured where text and background colours can be extracted. Everything else read from an image is an observation, not a test result. A screenshot alone cannot show that a page is accessible.</p>
+      </div>
+      <div class="limits">
+        <div>
+          <h4>Visible in a screenshot</h4>
+          <ul><li>Text contrast, where colours can be extracted</li><li>Text that looks too small or dense</li><li>Meaning that seems to rely on colour</li></ul>
+        </div>
+        <div>
+          <h4>Needs the page itself <span>Planned</span></h4>
+          <ul><li>Accessible names</li><li>HTML semantics</li><li>Heading structure</li><li>Image alt text</li></ul>
+        </div>
+      </div>
+    </div>
+
+    <ul class="cap-rows">
+      <li><h3>AI-assisted explanations</h3><p><strong>Not available yet.</strong> Each observation will say what was noticed, why it may matter and what to try, in plain language.</p><p class="cap-proof">AI observation, high confidence</p></li>
+      <li><h3>Evidence panel</h3><p><strong>Works on the sample for now.</strong> Findings link to the part of the screenshot they describe, so everyone looks at the same thing.</p><p class="cap-proof"><span class="index" aria-hidden="true">1</span> <span data-region-size="1">Region 1</span></p></li>
+      <li><h3>Finding management</h3><p><strong>Works on the sample for now.</strong> Accept, dismiss, investigate or annotate each finding. The tool suggests, and your team decides.</p><p class="cap-proof" data-summary>3 open</p></li>
+      <li><h3>Report export</h3><p><strong>Works on the sample for now.</strong> A structured document with the evidence, severity and status of each finding, ready to send.</p><p class="cap-proof"><a href="#report">Read the sample report</a></p></li>
+    </ul>
+  </section>
+
+  <!-- Example finding -->
+  <section class="example wrap" id="example" aria-labelledby="example-title">
+    <h2 id="example-title">A finding you can check yourself</h2>
+    <div class="closeup" data-closeup>
+      <div class="closeup-shot">
+        <div class="shop shop-crop" data-clone="card note pay" role="img" aria-label="Enlarged crop of the checkout page showing the delivery note between the card fields and the pay button."></div>
+      </div>
+      <div class="closeup-finding">
+        <div class="toggle" role="group" aria-label="Delivery note colour">
+          <button type="button" aria-pressed="true" data-tone="current">Current</button>
+          <button type="button" aria-pressed="false" data-tone="suggested">Suggested</button>
+        </div>
+        <p class="value value-large" aria-live="polite"><span data-closeup-ratio>2.8:1</span> <small data-closeup-verdict>below AA, needs 4.5:1</small></p>
+        <dl class="facts">
+          <div><dt>Finding</dt><dd>Insufficient text contrast</dd></div>
+          <div><dt>Severity</dt><dd><span class="sev sev-major">Major</span></dd></div>
+          <div><dt>Category</dt><dd>Accessibility</dd></div>
+          <div><dt>Source</dt><dd>Measured check</dd></div>
+        </dl>
+        <p>The note tells people when their order will arrive, right before they pay. In pale grey, it may be difficult to read or easy to miss.</p>
+        <p><strong>Suggested improvement:</strong> increase the contrast between the text and its background.<span class="needs-js"> Select Suggested to compare.</span></p>
+        <p class="caption">Illustrative example, calculated from the colours shown</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Report -->
+  <section class="report wrap" id="report" aria-labelledby="report-title">
+    <div class="report-text">
+      <h2 id="report-title">A report your team can use</h2>
+      <p class="lead">Every finding keeps its evidence, severity and status.<span class="needs-js"> Decide on a finding in the sample review at the top of this page, and this report updates to match.</span></p>
+      <button class="btn btn-secondary" type="button" data-print>Print or save as PDF</button>
+    </div>
+    <article class="sheet" aria-label="Sample report">
+      <header>
+        <p class="sheet-brand">DesignFlow</p>
+        <p class="caption">Illustrative sample report</p>
+        <h3>UX review: checkout page</h3>
+        <dl class="facts">
+          <div><dt>Context</dt><dd>Checkout page, mobile users</dd></div>
+          <div><dt>Source</dt><dd>checkout-mobile.png</dd></div>
+          <div><dt>Findings</dt><dd data-summary>3 open</dd></div>
+        </dl>
+      </header>
+      <ol class="sheet-findings">
+        <li data-report-item="1">
+          <div class="shop shop-crop" data-clone="note" aria-hidden="true"></div>
+          <div>
+            <h4>Delivery note is hard to read</h4>
+            <p class="sheet-meta"><span class="sev sev-major">Major</span> <span class="status" data-status="1">Open</span></p>
+            <p>Measured at <span data-ratio="current">2.8:1</span>. WCAG AA asks for 4.5:1. Darken the note until it passes.</p>
+            <p class="sheet-note" data-note-out="1" hidden></p>
+          </div>
+        </li>
+        <li data-report-item="2">
+          <div class="shop shop-crop" data-clone="code" aria-hidden="true"></div>
+          <div>
+            <h4>Apply competes with Pay</h4>
+            <p class="sheet-meta"><span class="sev sev-major">Major</span> <span class="status" data-status="2">Open</span></p>
+            <p>AI observation, high confidence. Keep the solid fill for Pay and restyle Apply.</p>
+            <p class="sheet-note" data-note-out="2" hidden></p>
+          </div>
+        </li>
+        <li data-report-item="3">
+          <div class="shop shop-crop" data-clone="total" aria-hidden="true"></div>
+          <div>
+            <h4>Total is detached from the order</h4>
+            <p class="sheet-meta"><span class="sev sev-minor">Minor</span> <span class="status" data-status="3">Open</span></p>
+            <p>AI observation, medium confidence. Group the total with the order lines.</p>
+            <p class="sheet-note" data-note-out="3" hidden></p>
+          </div>
+        </li>
+      </ol>
+    </article>
+  </section>
+
+  <!-- Call to action with the live contrast check -->
+  <section class="check" id="check" aria-labelledby="check-title">
+    <div class="wrap check-grid">
+      <div class="check-text">
+        <h2 id="check-title">Start with one screenshot</h2>
+        <p class="lead">Pick a text colour and the colour behind it. You get the contrast ratio, the WCAG result and a suggested colour if it falls short.</p>
+        <p>Your image stays in this browser tab. It is not sent to a server or stored.</p>
+      </div>
+
+      <div class="tool" data-tool>
+        <noscript><p>The contrast check runs in your browser and needs JavaScript. Turn it on and reload to check a screenshot.</p></noscript>
+        <div class="drop" data-drop>
+          <input class="sr" type="file" id="file" accept="image/png,image/jpeg,image/webp" aria-describedby="file-help file-error">
+          <label class="btn btn-primary" for="file">Upload your first screenshot</label>
+          <p id="file-help"><span class="mouse-only">Or drop one here.</span> PNG, JPEG or WebP, up to 10 MB.</p>
+        </div>
+        <p class="tool-error" id="file-error" role="alert" hidden></p>
+
+        <div class="picker" data-picker hidden>
+          <p class="picker-step" data-prompt aria-live="polite"></p>
+          <div class="picker-canvas">
+            <canvas data-canvas tabindex="0" role="application" aria-label="Your screenshot. Click to pick a colour, or use the arrow keys to move and Enter to pick."></canvas>
+            <span class="cross" data-cross aria-hidden="true" hidden></span>
+            <canvas class="loupe" data-loupe width="88" height="88" aria-hidden="true" hidden></canvas>
+          </div>
+          <div class="pair">
+            <label>Text colour <input type="color" data-colour="text" value="#949799"></label>
+            <label>Background colour <input type="color" data-colour="back" value="#fcfcfd"></label>
+          </div>
+          <div class="result" data-result hidden>
+            <p class="value"><span data-result-ratio></span></p>
+            <ul data-result-list></ul>
+            <p data-result-hint></p>
+          </div>
+          <button class="btn-quiet" type="button" data-reset>Choose another screenshot</button>
+        </div>
+
+        <div class="availability">
+          <p><strong>Contrast check</strong> Works here now</p>
+          <p><strong>AI review</strong> Not available yet</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="wordmark">DesignFlow</p>
+      <p>Structured UX reviews from website screenshots.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="#how">How it works</a>
+      <a href="#example">Example finding</a>
+      <a href="#report">Sample report</a>
+      <a href="#check">Check a screenshot</a>
+    </nav>
+    <div class="planned">
+      <h2>Planned, not available yet</h2>
+      <p>AI review, public URL capture, checks on the page's own code, version comparison, improvement wireframes, team workspaces, and Jira and Linear integrations.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

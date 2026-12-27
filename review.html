@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review a screenshot, DesignFlow</title>
+<meta name="description" content="Measure text contrast on your own screenshot, decide on each finding and print a report. Your image stays in your browser.">
+<meta name="theme-color" content="#f6f2f4">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/product.css">
+<link rel="stylesheet" href="css/review.css">
+<script type="module" src="js/workspace.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav nav-plain">
+  <div class="nav-inner wrap">
+    <a class="wordmark" href="index.html" aria-label="DesignFlow, home page">DesignFlow</a>
+    <a class="btn btn-secondary btn-small" href="review.html" data-new hidden>Start a new review</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Setup -->
+  <section class="setup wrap" data-setup aria-labelledby="setup-title">
+    <div class="setup-text">
+      <h1 class="page-title" id="setup-title">Review a screenshot</h1>
+      <p class="lead">Mark the text you are unsure about and measure its contrast. Save what falls short, decide on each finding and print the report.</p>
+      <p>Your image stays in this browser tab. It is not sent to a server or stored.</p>
+      <div class="availability">
+        <p><strong>Contrast review</strong> Works here now</p>
+        <p><strong>AI review</strong> Not available yet</p>
+      </div>
+    </div>
+
+    <div class="tool">
+      <noscript><p>The review runs in your browser and needs JavaScript. Turn it on and reload to review a screenshot.</p></noscript>
+      <form class="setup-form needs-js" data-form novalidate>
+        <div class="field">
+          <div class="drop" data-drop>
+            <div class="chosen" data-chosen hidden>
+              <canvas data-thumb aria-hidden="true"></canvas>
+              <p><strong data-file-name></strong> <span data-file-size></span></p>
+            </div>
+            <input class="sr" type="file" id="file" accept="image/png,image/jpeg,image/webp" aria-describedby="file-help file-error">
+            <label class="btn btn-secondary" for="file" data-file-label>Choose a screenshot</label>
+            <p id="file-help"><span class="mouse-only">Or drop one here.</span> PNG, JPEG or WebP, up to 10 MB.</p>
+          </div>
+          <p class="field-error" id="file-error" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="page-name">What page is this?</label>
+          <input type="text" id="page-name" maxlength="80" autocomplete="off" aria-describedby="name-help name-error">
+          <p class="field-help" id="name-help">For example, checkout page</p>
+          <p class="field-error" id="name-error" role="alert" hidden></p>
+        </div>
+        <fieldset class="field" aria-describedby="users-error">
+          <legend>Who is it for?</legend>
+          <div class="choices">
+            <label><input type="radio" name="users" value="mobile users"> Mobile users</label>
+            <label><input type="radio" name="users" value="desktop users"> Desktop users</label>
+            <label><input type="radio" name="users" value="mobile and desktop users"> Both</label>
+          </div>
+          <p class="field-error" id="users-error" role="alert" hidden></p>
+        </fieldset>
+        <button class="btn btn-primary" type="submit">Start the review</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Workspace -->
+  <section class="rv wrap" data-review hidden aria-labelledby="review-title">
+    <div class="rv-head">
+      <div>
+        <h1 class="page-title" id="review-title" tabindex="-1"></h1>
+        <p class="caption" data-source></p>
+      </div>
+      <p>This review lives in this tab only. Print it or save it as a PDF before you close the page.</p>
+    </div>
+
+    <div class="workspace settled drawn" data-workspace role="group" aria-label="Review workspace">
+      <div class="ws-body rv-body">
+        <div class="rv-canvas">
+          <div class="rv-bar">
+            <button class="btn btn-primary btn-small" type="button" data-measure>Measure contrast</button>
+            <p class="picker-step" data-prompt aria-live="polite"></p>
+            <button class="btn-quiet" type="button" data-cancel hidden>Cancel</button>
+          </div>
+          <div class="shot" data-shot>
+            <canvas data-canvas role="img" aria-label="Your screenshot"></canvas>
+            <span class="draft" data-draft aria-hidden="true" hidden></span>
+            <span class="cross" data-cross aria-hidden="true" hidden></span>
+            <canvas class="loupe" data-loupe width="88" height="88" aria-hidden="true" hidden></canvas>
+          </div>
+        </div>
+
+        <div class="ws-panel rv-panel" data-panel>
+          <form class="result rv-result" data-result novalidate hidden>
+            <h2 class="ws-heading" data-result-title tabindex="-1">Measured contrast</h2>
+            <p class="value"><span data-ratio></span> <small data-need></small></p>
+            <div class="pair">
+              <label>Text colour <input type="color" data-colour="text"></label>
+              <label>Background colour <input type="color" data-colour="back"></label>
+            </div>
+            <p class="field-help">Letter edges are blurred, so this uses the strongest text colour within 3 px of your pick. Thin text can still read slightly low. If you know the exact colour, set it above.</p>
+            <fieldset class="field">
+              <legend>Text size</legend>
+              <div class="choices">
+                <label><input type="radio" name="size" value="4.5" checked> Body</label>
+                <label><input type="radio" name="size" value="3"> Large</label>
+              </div>
+              <p class="field-help">Large means at least 24 px, or 18.7 px and bold, at normal zoom.</p>
+            </fieldset>
+            <p data-verdict role="status"></p>
+            <div class="field" data-save-only>
+              <label for="new-title">Name this finding</label>
+              <input type="text" id="new-title" maxlength="80" autocomplete="off" aria-describedby="new-title-error">
+              <p class="field-error" id="new-title-error" role="alert" hidden></p>
+            </div>
+            <div class="row">
+              <button class="btn btn-primary btn-small" type="submit" data-save-only>Save finding</button>
+              <button class="btn-quiet" type="button" data-again>Measure again</button>
+              <button class="btn-quiet" type="button" data-discard>Discard</button>
+            </div>
+          </form>
+
+          <h2 class="ws-count" data-count>No findings yet</h2>
+          <p class="rv-empty" data-empty>Select “Measure contrast” and box some text. If the contrast falls short, you can save it here with its evidence.</p>
+          <div class="rv-notice" role="status" data-notice></div>
+          <div data-findings></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Report -->
+  <section class="report wrap" data-report hidden aria-labelledby="report-title">
+    <div class="report-text">
+      <h2 id="report-title">Your report</h2>
+      <p class="lead">It updates as you edit findings, make decisions and add notes.</p>
+      <button class="btn btn-secondary" type="button" data-print>Print or save as PDF</button>
+    </div>
+    <article class="sheet" aria-label="Report">
+      <header>
+        <p class="sheet-brand">DesignFlow</p>
+        <p class="caption">Contrast review</p>
+        <h3 data-sheet-title></h3>
+        <dl class="facts">
+          <div><dt>Context</dt><dd data-sheet-context></dd></div>
+          <div><dt>Source</dt><dd data-sheet-source></dd></div>
+          <div><dt>Date</dt><dd data-sheet-date></dd></div>
+          <div><dt>Findings</dt><dd data-summary></dd></div>
+        </dl>
+      </header>
+      <ol class="sheet-findings" data-sheet-findings></ol>
+      <p class="sheet-scope">This report covers text contrast measured on one screenshot. It does not show that the page is accessible.</p>
+    </article>
+  </section>
+</main>
+
+<footer class="footer rv-footer">
+  <div class="wrap">
+    <p class="wordmark">DesignFlow</p>
+    <p>Structured UX reviews from website screenshots.</p>
+  </div>
+</footer>
+</body>
+</html>

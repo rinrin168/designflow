@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- DesignFlow bounding box with its corner handle. Surface fill keeps it clear on dark browser tabs. -->
+  <path fill="#fdfbfc" d="M1 1h12v12H1z"/>
+  <path fill="none" stroke="#cc0073" stroke-width="2" d="M2 2h10v10H2z"/>
+  <path fill="#cc0073" d="M9 9h6v6H9z"/>
+</svg>

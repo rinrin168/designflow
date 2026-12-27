@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DesignFlow: three visual directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Atkinson+Hyperlegible+Next:wght@400;600&family=B612+Mono&family=Besley:wght@500;700;800&family=Public+Sans:wght@400;600&family=Sofia+Sans+Extra+Condensed:wght@600;800&family=Sometype+Mono:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p, dl, dd, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+
+body {
+  background: oklch(0.90 0.004 300);
+  color: oklch(0.25 0.012 300);
+  font: 400 16px/1.5 "Atkinson Hyperlegible Next", sans-serif;
+}
+
+/* Page frame */
+.intro {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 24px;
+  padding: 40px 32px 36px;
+  align-items: start;
+}
+.intro h1 { font-size: 20px; line-height: 1.3; font-weight: 600; }
+.intro p { max-width: 62ch; }
+.intro p + p { margin-top: 10px; }
+.thesis-main { font-size: 20px; line-height: 1.4; }
+
+/* Three columns share row heights so each row compares like with like */
+.directions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(6, auto);
+}
+.dir {
+  display: grid;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+}
+.dir > * { padding: 28px; min-width: 0; }
+.dir > * + * { border-top: 1px solid var(--line); }
+.dir h3 { font: 400 13px/1.4 var(--util); color: var(--soft); margin-bottom: 14px; }
+
+/* 1 heading */
+.head { display: flex; gap: 16px; align-items: baseline; }
+.head .n { font: var(--d-weight) 40px/1 var(--display); font-stretch: var(--d-stretch, normal); }
+.head h2 { font: var(--d-weight) 26px/1.1 var(--display); font-stretch: var(--d-stretch, normal); }
+.rec {
+  margin-left: auto; align-self: center;
+  background: var(--accent); color: var(--on-accent);
+  font: 600 13px/1 var(--util); padding: 8px 10px;
+}
+
+/* 3 thesis */
+.thesis .big {
+  font: var(--d-weight) var(--t-size)/var(--t-lead) var(--display);
+  font-stretch: var(--d-stretch, normal);
+  letter-spacing: var(--t-track);
+  text-wrap: balance;
+}
+.thesis p + p { margin-top: 14px; }
+.thesis .sub { max-width: 44ch; }
+
+/* 4 type */
+.type dl { display: grid; gap: 16px; }
+.type dt { font: 400 13px/1.4 var(--util); color: var(--soft); }
+.type .s-display { font: var(--d-weight) 32px/1.1 var(--display); font-stretch: var(--d-stretch, normal); }
+.type .s-body { font-size: 17px; }
+.type .s-util { font: 400 15px/1.5 var(--util); }
+
+/* 5 palette */
+.palette ul { display: grid; gap: 1px; }
+.palette li { display: grid; grid-template-columns: 72px 1fr; gap: 14px; align-items: center; }
+.palette i { display: block; height: 46px; background: var(--c); box-shadow: inset 0 0 0 1px var(--line); }
+.palette li.accent i { height: 84px; }
+.palette b { display: block; font-weight: 600; font-size: 15px; line-height: 1.3; }
+.palette code { font: 400 13px/1.3 var(--util); color: var(--soft); }
+
+/* 6 notes */
+.notes p { max-width: 48ch; }
+.notes p + h3 { margin-top: 24px; }
+
+/* Hero studies */
+.hero { position: relative; overflow: hidden; }
+.wordmark { font: var(--d-weight) 18px/1 var(--display); font-stretch: var(--d-stretch, normal); }
+.caption { font: 400 13px/1.45 var(--util); color: var(--soft); }
+
+/* Illustrative checkout, identical in all three */
+.shot {
+  position: relative;
+  background: rgb(252 252 253);
+  color: rgb(38 43 51);
+  font: 400 13px/1.4 "Public Sans", sans-serif;
+  padding: 18px;
+  display: grid; gap: 12px;
+}
+.shot strong { font-size: 16px; }
+.shot .f { border: 1px solid rgb(203 207 214); padding: 9px 10px; color: rgb(82 88 99); }
+.shot .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.shot .note { color: rgb(148 151 157); font-size: 12px; justify-self: start; }
+.shot .pay { background: rgb(38 43 51); color: rgb(248 248 250); text-align: center; padding: 10px; font-weight: 600; }
+
+/* Direction 1: spec overlay */
+.d1 {
+  --bg: oklch(0.965 0.004 350); --surface: oklch(0.99 0.002 350);
+  --ink: oklch(0.23 0.025 350); --soft: oklch(0.47 0.02 350);
+  --line: oklch(0.86 0.01 350); --accent: oklch(0.55 0.225 357); --on-accent: oklch(0.985 0.005 350);
+  --display: "Archivo", sans-serif; --d-weight: 650; --d-stretch: 112%;
+  --body: "Atkinson Hyperlegible Next", sans-serif; --util: "Atkinson Hyperlegible Mono", monospace;
+  --t-size: clamp(34px, 3.3vw, 50px); --t-lead: 1; --t-track: -0.035em;
+}
+.d1 .headline { position: relative; margin: 44px 0 40px; padding-left: 58px; }
+.d1 .headline p {
+  font: 650 clamp(38px, 3.7vw, 58px)/0.96 var(--display); font-stretch: 112%;
+  letter-spacing: -0.04em;
+}
+.dim-v {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 12px;
+  border-block: 1.5px solid var(--accent);
+}
+.dim-v::before { content: ""; position: absolute; left: 5px; top: 0; bottom: 0; width: 1.5px; background: var(--accent); }
+.dim-v span {
+  position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  background: var(--bg); color: var(--accent); font: 600 13px/1 var(--util); padding: 5px 0; white-space: nowrap;
+}
+.d1 .stage { position: relative; padding-right: 60px; }
+.d1 .shot { box-shadow: 0 0 0 1px var(--line); }
+.d1 .box { position: absolute; border: 2px solid var(--accent); }
+.d1 .elbow { position: absolute; border: solid var(--accent); border-width: 2px 2px 0 0; }
+.d1 .w { position: absolute; font: 600 13px/1 var(--util); color: var(--accent); background: rgb(252 252 253); padding: 2px 4px; white-space: nowrap; }
+.d1 .finding { margin: 32px -40px 0 0; border-top: 2px solid var(--accent); padding-top: 14px; }
+.d1 .finding .ratio { font: 650 44px/1 var(--display); font-stretch: 112%; letter-spacing: -0.04em; color: var(--accent); }
+.d1 .finding p { margin-top: 8px; max-width: 40ch; }
+
+/* Direction 2: survey sheet */
+.d2 {
+  --bg: oklch(0.31 0.045 178); --surface: oklch(0.37 0.047 178);
+  --ink: oklch(0.945 0.018 165); --soft: oklch(0.81 0.03 170);
+  --line: oklch(0.47 0.045 178); --accent: oklch(0.76 0.165 58); --on-accent: oklch(0.25 0.04 178);
+  --display: "Sofia Sans Extra Condensed", sans-serif; --d-weight: 800;
+  --body: "Public Sans", sans-serif; --util: "B612 Mono", monospace;
+  --t-size: clamp(48px, 4.8vw, 72px); --t-lead: 0.9; --t-track: -0.01em;
+}
+.d2 .head .n, .d2 .head h2 { font-size: 36px; }
+.d2 .type .s-display { font-size: 44px; line-height: 0.95; }
+.d2 .wordmark { font-size: 26px; }
+.sheet {
+  position: relative; margin: 28px 0 22px; padding: 26px 0 0 26px;
+  font: 400 12px/1 var(--util); color: var(--soft);
+}
+.sheet .cols, .sheet .rows { position: absolute; display: grid; }
+.sheet .cols { left: 26px; right: 0; top: 0; height: 26px; grid-template-columns: repeat(6, 1fr); }
+.sheet .rows { left: 0; top: 26px; bottom: 0; width: 26px; grid-template-rows: repeat(6, 1fr); }
+.sheet .cols span, .sheet .rows span { display: grid; place-items: center; }
+.sheet .cols span { border-left: 1px solid var(--soft); }
+.sheet .rows span { border-top: 1px solid var(--soft); }
+.sheet .field { position: relative; background: var(--surface); padding: 26px 14px 50px calc(100% / 6); }
+.graticule {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(to right, oklch(0.6 0.04 178 / 0.55) 1px, transparent 1px) 0 0 / calc(100% / 6) 100%,
+    linear-gradient(to bottom, oklch(0.6 0.04 178 / 0.55) 1px, transparent 1px) 0 0 / 100% calc(100% / 6);
+}
+.d2 .cell { position: absolute; background: oklch(0.76 0.165 58 / 0.1); box-shadow: inset 0 0 0 3px var(--accent); }
+.d2 .legend { display: grid; grid-template-columns: auto 1fr; gap: 0 18px; align-items: center; }
+.d2 .legend .ref { background: var(--accent); color: var(--on-accent); font: 800 52px/0.8 var(--display); padding: 16px 14px 12px; }
+.d2 .headline { font: 800 clamp(60px, 5.9vw, 96px)/0.86 var(--display); letter-spacing: -0.015em; margin-top: 36px; }
+
+/* Direction 3: exhibit marker */
+.d3 {
+  --bg: oklch(0.80 0.008 98); --surface: oklch(0.955 0.004 98);
+  --ink: oklch(0.23 0.018 98); --soft: oklch(0.37 0.018 98);
+  --line: oklch(0.66 0.012 98); --accent: oklch(0.87 0.178 97); --on-accent: oklch(0.23 0.018 98);
+  --display: "Besley", serif; --d-weight: 800;
+  --body: "Source Sans 3", sans-serif; --util: "Sometype Mono", monospace;
+  --t-size: clamp(32px, 3vw, 46px); --t-lead: 1.06; --t-track: -0.02em;
+}
+.d3 .hero { padding: 0; display: grid; grid-template-rows: auto 1fr; }
+.d3 .bench { position: relative; padding: 28px 28px 44px 100px; }
+.d3 .bench .wordmark { margin: 0 0 30px -72px; }
+.d3 .shot { box-shadow: 0 14px 22px -14px oklch(0.23 0.018 98 / 0.55); }
+.marker {
+  position: absolute; left: 24px; width: 84px; height: 92px;
+  background: var(--accent); color: var(--on-accent);
+  clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
+  display: grid; place-items: center;
+  font: 800 58px/1 var(--display);
+}
+.d3 .tag { background: var(--surface); padding: 28px; }
+.d3 .tag .headline { font: 800 clamp(34px, 3.3vw, 50px)/1.02 var(--display); letter-spacing: -0.025em; margin-bottom: 24px; }
+.d3 .tag dl { font: 400 14px/1.45 var(--util); display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; }
+.d3 .tag dt { color: var(--soft); }
+.d3 .tag dd { font-weight: 600; }
+.d3 .tag .caption { margin-top: 20px; }
+
+.outro { padding: 36px 32px 56px; max-width: 78ch; }
+.outro strong { font-weight: 600; }
+
+@media (max-width: 1080px) {
+  .intro { grid-template-columns: 1fr; padding: 28px 20px; }
+  .directions { display: block; }
+  .dir { display: block; }
+  .dir > * { padding: 28px 20px; }
+  .thesis .big { font-size: clamp(34px, 9vw, 60px); }
+  .d1 .headline p { font-size: clamp(36px, 10vw, 68px); }
+  .d2 .headline { font-size: clamp(70px, 20vw, 150px); }
+  .d3 .tag .headline { font-size: clamp(34px, 9vw, 60px); }
+  .d3 .hero { padding: 0; }
+  .shot { max-width: 460px; }
+  .d1 .stage { max-width: 520px; }
+}
+</style>
+</head>
+<body>
+
+<header class="intro">
+  <h1>Three visual directions for DesignFlow</h1>
+  <div>
+    <p class="thesis-main">Design thesis: every claim points at its proof. The mark, the measurement and the recommendation share one line of sight, so nobody has to take a finding on trust.</p>
+    <p>Each direction shows the same illustrative finding, so you are comparing the design and not the content.</p>
+  </div>
+</header>
+
+<main class="directions">
+
+  <!-- 1 -->
+  <article class="dir d1">
+    <header class="head"><span class="n">1</span><h2>Spec overlay</h2><span class="rec">Recommended</span></header>
+
+    <section class="hero" aria-label="Spec overlay hero study">
+      <p class="wordmark">DesignFlow</p>
+      <div class="headline"><span class="dim-v" aria-hidden="true"><span data-h></span></span><p>Evidence over opinions.</p></div>
+      <div class="stage">
+        <div class="shot" data-shot></div>
+        <span class="box" aria-hidden="true"></span><span class="elbow" aria-hidden="true"></span><span class="w" aria-hidden="true"></span>
+        <div class="finding">
+          <p class="ratio" data-ratio></p>
+          <p>Delivery note contrast. WCAG AA asks for 4.5:1 at this size.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="thesis">
+      <h3>Thesis in this type</h3>
+      <p class="big">Every claim points at its proof.</p>
+      <p class="sub">The mark, the measurement and the recommendation share one line of sight, so nobody has to take a finding on trust.</p>
+    </section>
+
+    <section class="type">
+      <h3>Typefaces</h3>
+      <dl>
+        <div><dt>Display: Archivo, slightly expanded</dt><dd class="s-display">Pay button, 44 px tall</dd></div>
+        <div><dt>Body: Atkinson Hyperlegible Next</dt><dd class="s-body">The delivery note is hard to read against its background. Darken the text to meet the AA minimum.</dd></div>
+        <div><dt>Utility: Atkinson Hyperlegible Mono</dt><dd class="s-util">Major, 12 px, 4.5:1 required</dd></div>
+      </dl>
+    </section>
+
+    <section class="palette">
+      <h3>Palette</h3>
+      <ul>
+        <li class="accent" style="--c:oklch(0.55 0.225 357)"><i></i><div><b>Guide magenta, accent</b><code>oklch(0.55 0.225 357)</code></div></li>
+        <li style="--c:oklch(0.23 0.025 350)"><i></i><div><b>Ink, primary text</b><code>oklch(0.23 0.025 350)</code></div></li>
+        <li style="--c:oklch(0.47 0.02 350)"><i></i><div><b>Graphite, secondary text</b><code>oklch(0.47 0.02 350)</code></div></li>
+        <li style="--c:oklch(0.86 0.01 350)"><i></i><div><b>Edge, borders</b><code>oklch(0.86 0.01 350)</code></div></li>
+        <li style="--c:oklch(0.965 0.004 350)"><i></i><div><b>Artboard, background</b><code>oklch(0.965 0.004 350)</code></div></li>
+        <li style="--c:oklch(0.99 0.002 350)"><i></i><div><b>Sheet, surface</b><code>oklch(0.99 0.002 350)</code></div></li>
+      </ul>
+    </section>
+
+    <section class="notes">
+      <h3>Signature</h3>
+      <p>Live dimension guides. The site measures itself: the figures beside the headline and the delivery note above are read from this page as it renders.</p>
+      <h3>Type personality</h3>
+      <p>Wide, level and engineered. The body face was drawn for low vision readers, which suits a tool that checks legibility.</p>
+      <h3>Layout</h3>
+      <p>Open, off-centre artboard. Findings sit wherever their guide line lands, so evidence sets the composition.</p>
+      <h3>Why it fits</h3>
+      <p>Magenta guides are familiar from design tools and measured specs from handoff. Designers and developers both read this language already.</p>
+    </section>
+  </article>
+
+  <!-- 2 -->
+  <article class="dir d2">
+    <header class="head"><span class="n">2</span><h2>Survey sheet</h2></header>
+
+    <section class="hero" aria-label="Survey sheet hero study">
+      <p class="wordmark">DesignFlow</p>
+      <div class="sheet">
+        <div class="cols" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span></div>
+        <div class="rows" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+        <div class="field"><div class="graticule"></div><div class="shot" data-shot></div><span class="cell" aria-hidden="true"></span></div>
+      </div>
+      <div class="legend"><span class="ref" data-ref></span><p>Delivery note contrast is <span data-ratio></span>. WCAG AA asks for 4.5:1 at this size.</p></div>
+      <p class="headline">Evidence over opinions.</p>
+    </section>
+
+    <section class="thesis">
+      <h3>Thesis in this type</h3>
+      <p class="big">Every claim points at its proof.</p>
+      <p class="sub">The mark, the measurement and the recommendation share one line of sight, so nobody has to take a finding on trust.</p>
+    </section>
+
+    <section class="type">
+      <h3>Typefaces</h3>
+      <dl>
+        <div><dt>Display: Sofia Sans Extra Condensed</dt><dd class="s-display">Pay button, 44 px tall</dd></div>
+        <div><dt>Body: Public Sans</dt><dd class="s-body">The delivery note is hard to read against its background. Darken the text to meet the AA minimum.</dd></div>
+        <div><dt>Utility: B612 Mono</dt><dd class="s-util">Major, 12 px, 4.5:1 required</dd></div>
+      </dl>
+    </section>
+
+    <section class="palette">
+      <h3>Palette</h3>
+      <ul>
+        <li class="accent" style="--c:oklch(0.76 0.165 58)"><i></i><div><b>Survey orange, accent</b><code>oklch(0.76 0.165 58)</code></div></li>
+        <li style="--c:oklch(0.31 0.045 178)"><i></i><div><b>Spruce, background</b><code>oklch(0.31 0.045 178)</code></div></li>
+        <li style="--c:oklch(0.37 0.047 178)"><i></i><div><b>Field, surface</b><code>oklch(0.37 0.047 178)</code></div></li>
+        <li style="--c:oklch(0.47 0.045 178)"><i></i><div><b>Contour, borders</b><code>oklch(0.47 0.045 178)</code></div></li>
+        <li style="--c:oklch(0.81 0.03 170)"><i></i><div><b>Lichen, secondary text</b><code>oklch(0.81 0.03 170)</code></div></li>
+        <li style="--c:oklch(0.945 0.018 165)"><i></i><div><b>Mist, primary text</b><code>oklch(0.945 0.018 165)</code></div></li>
+      </ul>
+    </section>
+
+    <section class="notes">
+      <h3>Signature</h3>
+      <p>A coordinate frame around every screenshot. Each finding has a grid reference you can say out loud in a review.</p>
+      <h3>Type personality</h3>
+      <p>Tall, compact and loud, like lettering on a map cover. The utility face was drawn for cockpit displays.</p>
+      <h3>Layout</h3>
+      <p>Dense, full-width sheets on one strict grid. Headlines run edge to edge and legends sit below each sheet.</p>
+      <h3>Why it fits</h3>
+      <p>It treats an interface as ground to be surveyed. The strongest atmosphere of the three, but the map idea needs a moment to click.</p>
+    </section>
+  </article>
+
+  <!-- 3 -->
+  <article class="dir d3">
+    <header class="head"><span class="n">3</span><h2>Exhibit marker</h2></header>
+
+    <section class="hero" aria-label="Exhibit marker hero study">
+      <div class="bench">
+        <p class="wordmark">DesignFlow</p>
+        <div class="shot" data-shot></div>
+        <span class="marker" aria-hidden="true">1</span>
+      </div>
+      <div class="tag">
+        <p class="headline">Evidence over opinions.</p>
+        <dl>
+          <dt>Exhibit</dt><dd>1, delivery note</dd>
+          <dt>Measured</dt><dd data-ratio></dd>
+          <dt>Required</dt><dd>4.5:1, WCAG AA</dd>
+          <dt>Severity</dt><dd>Major</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="thesis">
+      <h3>Thesis in this type</h3>
+      <p class="big">Every claim points at its proof.</p>
+      <p class="sub">The mark, the measurement and the recommendation share one line of sight, so nobody has to take a finding on trust.</p>
+    </section>
+
+    <section class="type">
+      <h3>Typefaces</h3>
+      <dl>
+        <div><dt>Display: Besley</dt><dd class="s-display">Pay button, 44 px tall</dd></div>
+        <div><dt>Body: Source Sans 3</dt><dd class="s-body">The delivery note is hard to read against its background. Darken the text to meet the AA minimum.</dd></div>
+        <div><dt>Utility: Sometype Mono</dt><dd class="s-util">Major, 12 px, 4.5:1 required</dd></div>
+      </dl>
+    </section>
+
+    <section class="palette">
+      <h3>Palette</h3>
+      <ul>
+        <li class="accent" style="--c:oklch(0.87 0.178 97)"><i></i><div><b>Marker yellow, accent</b><code>oklch(0.87 0.178 97)</code></div></li>
+        <li style="--c:oklch(0.23 0.018 98)"><i></i><div><b>Stamp, primary text</b><code>oklch(0.23 0.018 98)</code></div></li>
+        <li style="--c:oklch(0.37 0.018 98)"><i></i><div><b>Lead, secondary text</b><code>oklch(0.37 0.018 98)</code></div></li>
+        <li style="--c:oklch(0.66 0.012 98)"><i></i><div><b>Shadow, borders</b><code>oklch(0.66 0.012 98)</code></div></li>
+        <li style="--c:oklch(0.80 0.008 98)"><i></i><div><b>Grey card, background</b><code>oklch(0.80 0.008 98)</code></div></li>
+        <li style="--c:oklch(0.955 0.004 98)"><i></i><div><b>Label, surface</b><code>oklch(0.955 0.004 98)</code></div></li>
+      </ul>
+    </section>
+
+    <section class="notes">
+      <h3>Signature</h3>
+      <p>Physical numbered markers standing on the screenshot, each matched to a printed exhibit label.</p>
+      <h3>Type personality</h3>
+      <p>Sturdy and official, like a stamped record. The slab display face carries the authority, the mono fills in the form.</p>
+      <h3>Layout</h3>
+      <p>Screenshots laid out on a grey bench, with a label card under each. Slow, one exhibit at a time.</p>
+      <h3>Why it fits</h3>
+      <p>The most literal reading of evidence, and the easiest to remember. The risk is tone: it can make a design review feel like an investigation.</p>
+    </section>
+  </article>
+</main>
+
+<footer class="outro">
+  <p><strong>To choose, reply 1, 2 or 3 in the chat.</strong> The checkout page and its finding are illustrative. The contrast ratio is calculated from the colours shown.</p>
+</footer>
+
+<template id="checkout">
+  <strong>Payment</strong>
+  <div class="f">Card number</div>
+  <div class="two"><div class="f">Expiry</div><div class="f">CVC</div></div>
+  <span class="note">Delivery takes 3 to 5 working days</span>
+  <div class="pay">Pay £48.00</div>
+</template>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+$$('[data-shot]').forEach(el => el.append($('#checkout').content.cloneNode(true)));
+
+// WCAG relative luminance, from the computed colours of the checkout itself
+const rgb = c => c.match(/[\d.]+/g).slice(0, 3).map(Number);
+const lum = c => rgb(c).map(v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+  .reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+const note = $('.d1 .note'), shot = $('.d1 .shot');
+const [hi, lo] = [lum(getComputedStyle(shot).backgroundColor), lum(getComputedStyle(note).color)].sort((a, b) => b - a);
+const ratio = (Math.floor((hi + 0.05) / (lo + 0.05) * 10) / 10).toFixed(1) + ':1';
+$$('[data-ratio]').forEach(el => el.textContent = ratio);
+
+const within = (el, parent) => {
+  const a = el.getBoundingClientRect(), b = parent.getBoundingClientRect();
+  return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height };
+};
+const place = (el, o) => Object.entries(o).forEach(([k, v]) => el.style[k] = v + 'px');
+
+function draw() {
+  // 1: guides
+  $('[data-h]').textContent = Math.round($('.d1 .headline').offsetHeight) + ' px';
+  const stage = $('.d1 .stage'), n = within(note, stage), f = within($('.d1 .finding'), stage), pad = 5;
+  place($('.d1 .box'), { left: n.x - pad, top: n.y - pad, width: n.w + pad * 2, height: n.h + pad * 2 });
+  const from = n.x + n.w + pad, mid = n.y + n.h / 2;
+  place($('.d1 .elbow'), { left: from, top: mid - 1, width: stage.clientWidth - from - 20, height: f.y - mid + 2 });
+  const w = $('.d1 .w'); w.textContent = Math.round(n.w) + ' px';
+  place(w, { left: from + 8, top: mid - 9 });
+
+  // 2: grid reference
+  const field = $('.d2 .field'), m = within($('.d2 .note'), field);
+  const cw = field.clientWidth / 6, ch = field.clientHeight / 6;
+  const c0 = Math.floor(m.x / cw), c1 = Math.floor((m.x + m.w) / cw), r = Math.floor((m.y + m.h / 2) / ch);
+  place($('.d2 .cell'), { left: c0 * cw, top: r * ch, width: (c1 - c0 + 1) * cw, height: ch });
+  $('[data-ref]').textContent = 'ABCDEF'[c0] + (r + 1);
+
+  // 3: marker foot stands on the note's line
+  const bench = $('.d3 .bench'), e = within($('.d3 .note'), bench);
+  place($('.marker'), { top: e.y + e.h + 6 - 92 });
+}
+draw();
+document.fonts.ready.then(draw);
+addEventListener('resize', draw);
+</script>
+</body>
+</html>

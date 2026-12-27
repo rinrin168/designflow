@@ -1,0 +1,7 @@
+node_modules/
+# Secret key and access codes
+.env
+# Daily review counts
+server/data/
+# Personal editor settings
+.claude/settings.local.json
