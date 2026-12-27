@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Review a screenshot, DesignFlow</title>
-<meta name="description" content="Measure text contrast on your own screenshot, decide on each finding and print a report. Your image stays in your browser.">
+<link rel="canonical" href="https://rinrin168.github.io/designflow/review.html">
+<meta name="description" content="Find and measure the text contrast in your own screenshot, decide on each finding and print a report. Your image stays in your browser.">
 <meta name="theme-color" content="#f6f2f4">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -32,10 +33,10 @@
   <section class="setup wrap" data-setup aria-labelledby="setup-title">
     <div class="setup-text">
       <h1 class="page-title" id="setup-title">Review a screenshot</h1>
-      <p class="lead">Mark the text you are unsure about and measure its contrast. Save what falls short, decide on each finding and print the report.</p>
+      <p class="lead">DesignFlow finds the text, measures its contrast and lists what falls short. You decide on each finding and print the report.</p>
       <p data-privacy>Your image stays in this browser tab. It is not sent to a server or stored.</p>
       <div class="availability">
-        <p><strong>Contrast review</strong> Works here now</p>
+        <p><strong>Automatic contrast check</strong> Works here now</p>
         <p><strong>AI review</strong> <span data-ai-status>Not available yet</span></p>
       </div>
     </div>
@@ -51,7 +52,7 @@
             </div>
             <input class="sr" type="file" id="file" accept="image/png,image/jpeg,image/webp" aria-describedby="file-help file-error">
             <label class="btn btn-secondary" for="file" data-file-label>Choose a screenshot</label>
-            <p id="file-help"><span class="mouse-only">Or drop one here.</span> PNG, JPEG or WebP, up to 10 MB.</p>
+            <p id="file-help"><span class="mouse-only">Or drop one here.</span> PNG, JPEG or WebP, up to 10 MB. PNG gives the most exact result. Crop out the browser and taskbar, so only your page is checked.</p>
           </div>
           <p class="field-error" id="file-error" role="alert" hidden></p>
         </div>
@@ -89,7 +90,7 @@
       <div class="ws-body rv-body">
         <div class="rv-canvas">
           <div class="rv-bar">
-            <button class="btn btn-primary btn-small" type="button" data-measure>Measure contrast</button>
+            <button class="btn btn-secondary btn-small" type="button" data-measure>Measure by hand</button>
             <button class="btn btn-secondary btn-small" type="button" data-ai hidden>Run AI review</button>
             <p class="picker-step" data-prompt aria-live="polite"></p>
             <button class="btn-quiet" type="button" data-cancel hidden>Cancel</button>
@@ -133,10 +134,16 @@
           </form>
 
           <h2 class="ws-count" data-count>No findings yet</h2>
-          <p class="rv-empty" data-empty>Select “Measure contrast” and box some text. If the contrast falls short, you can save it here with its evidence.</p>
+          <p class="rv-scan" data-scan role="status"></p>
+          <p class="rv-empty" data-empty hidden></p>
           <div class="rv-notice" role="status" data-notice></div>
-          <div class="rv-checks" data-checks hidden></div>
           <div data-findings></div>
+          <div class="rv-checks" data-checks hidden></div>
+          <details class="rv-passed" data-passed hidden>
+            <summary>Text that passed</summary>
+            <ul></ul>
+            <p class="field-help">The check finds shapes that look like text. It can miss text on photos, and it can count an icon as text.</p>
+          </details>
         </div>
       </div>
     </div>
@@ -162,6 +169,11 @@
         </dl>
       </header>
       <ol class="sheet-findings" data-sheet-findings></ol>
+      <section class="sheet-checked" data-sheet-checked hidden>
+        <h4>Text contrast checked automatically</h4>
+        <p data-sheet-scan></p>
+        <ul data-sheet-passed></ul>
+      </section>
       <p class="sheet-scope" data-sheet-scope>This report covers text contrast measured on one screenshot. It does not show that the page is accessible.</p>
     </article>
   </section>

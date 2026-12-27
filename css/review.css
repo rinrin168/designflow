@@ -77,6 +77,25 @@
 .rv-checks li { margin-top: 12px; overflow-wrap: anywhere; }
 .rv-checks li .row { margin-top: 8px; }
 
+/* Automatic check */
+.rv-scan { padding: 0 20px 20px; }
+.rv-empty { padding-bottom: 20px; }
+.place { position: absolute; border: 1.5px solid var(--accent); pointer-events: none; }
+.place.passed { border: 1.5px dashed var(--ink); outline: 1.5px solid var(--surface); }
+.measuring .place { opacity: 0.35; }
+.rv-passed { border-top: 1px solid var(--edge); padding: 0 20px; }
+.rv-passed summary { min-height: 52px; display: flex; align-items: center; font-weight: 600; }
+.rv-passed summary::after { content: "Show"; margin-left: auto; font-weight: 400; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; }
+.rv-passed[open] summary::after { content: "Hide"; }
+.rv-passed ul { display: grid; }
+.pair-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--edge); }
+.pair-row small { display: block; font-size: var(--t-ui); color: var(--soft); }
+.pair-swatch { display: grid; place-items: center; height: 36px; font-weight: 600; outline: 1px solid var(--edge); outline-offset: -1px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.rv-passed .field-help { padding: 12px 0 20px; }
+.sheet-checked { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--edge); }
+.sheet-checked ul { margin-top: 16px; }
+.sheet-checked .pair-row { grid-template-columns: 44px minmax(0, 1fr); break-inside: avoid; }
+
 /* Report */
 .crop { position: relative; width: fit-content; }
 .crop img { display: block; max-width: 100%; outline: 1px solid var(--edge); outline-offset: -1px; }

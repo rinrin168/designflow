@@ -3,6 +3,7 @@ import { $, $$, onLayout, relayout, rel, wires, elbow } from './guides.js';
 import { contrast, formatRatio, fromHex, toHex, nearestPassing } from './colour.js';
 import { PICK, openImage, picker, dropTarget } from './picker.js';
 import { LABELS, ACTIONS, linkHover, summarise } from './review.js';
+import { scan, groupByColour, problems } from './scan.js';
 import { twoColours } from './measure.js';
 import { aiReady, runAi } from './ai.js';
 
@@ -38,8 +39,10 @@ function setError(id, message, control) {
 /* Setup */
 const form = $('[data-form]'), fileInput = $('#file'), nameInput = $('#page-name');
 
-async function load(file) {
-  if (!file) return;
+let loading = null;
+const load = file => { if (file) loading = readFile(file); };
+
+async function readFile(file) {
   let next;
   try {
     next = await openImage(file);
@@ -64,8 +67,11 @@ async function load(file) {
 fileInput.addEventListener('change', () => { load(fileInput.files[0]); fileInput.value = ''; });
 dropTarget($('[data-drop]'), $('[data-drop]'), load);
 
-form.addEventListener('submit', e => {
+form.addEventListener('submit', async e => {
   e.preventDefault();
+  // A large screenshot takes a moment to open.
+  await loading;
+  if ($('[data-setup]').hidden) return;
   const name = nameInput.value.trim(), users = $('[name="users"]:checked', form);
   if (!image) setError('file-error', $('#file-error').textContent || 'Choose a screenshot to review.');
   setError('name-error', name ? '' : 'Name the page, so the report says what was reviewed.', nameInput);
@@ -84,6 +90,7 @@ const result = $('[data-result]'), list = $('[data-findings]'), notice = $('[dat
 const [path] = wires(body);
 let textAt = null, step = null, corner = null, box = null, press = null, dragged = false;
 let redraw = null, check = null, checks = [];     // a box being moved, a text check in progress, checks still to do
+let scanned = null, shown = null;                // what the automatic check found, and the passed group outlined now
 let ai = 'off', running = null, accessCode = '';  // ai: off, ready or done. running: the way to cancel
 
 const picking = picker({ canvas, cross: $('[data-cross]'), loupe: $('[data-loupe]'), pick, active: () => step !== null, moved: at => { if (corner) drawDraft(between(corner, at)); } });
@@ -104,6 +111,89 @@ function start() {
   scrollTo(0, 0);
   $('#review-title').focus({ preventScroll: true });
   onLayout(connect);
+  $('[data-count]').textContent = 'Checking the text';
+  measure.disabled = true;
+  // Let the page draw first. The check can take a second on a large screenshot.
+  requestAnimationFrame(() => setTimeout(autoCheck));
+}
+
+/* Automatic check */
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const WHY = {
+  size: 'It passes only if it counts as large text: at least 24 px, or 18.7 px and bold.',
+  close: 'It reads just under the limit. Blurred letter edges can cause that, so check the real colour.',
+  uneven: 'The background of this text is not one flat colour, so it could not be measured automatically.',
+};
+
+function placeOf({ x, y, w, h }) {
+  const third = v => Math.min(2, Math.floor(v * 3)), row = third((y + h / 2) / canvas.height), col = third((x + w / 2) / canvas.width);
+  return row === 1 && col === 1 ? 'centre' : [['top', 'middle', 'bottom'][row], ['left', 'centre', 'right'][col]].join(' ');
+}
+
+/** A little room, so an outline never cuts through the letters. */
+function roomAround({ x, y, w, h }) {
+  const room = Math.max(3, Math.round(h * 0.2)), left = Math.max(0, x - room), top = Math.max(0, y - room);
+  return { x: left, y: top, w: Math.min(canvas.width, x + w + room) - left, h: Math.min(canvas.height, y + h + room) - top };
+}
+
+function autoCheck() {
+  const lines = scan(picking.ctx.getImageData(0, 0, canvas.width, canvas.height));
+  const count = result => lines.filter(l => l.result === result).length;
+  scanned = { total: lines.length, passed: groupByColour(lines.filter(l => l.result === 'pass'), 24), pass: count('pass'), fail: 0, person: 0 };
+  const found = [];
+  for (const group of problems(lines)) {
+    const [first, ...rest] = group, pair = { text: toHex(first.text), back: toHex(first.back) }, region = roomAround(first.region), also = rest.map(r => roomAround(r.region));
+    const where = also.length ? `in ${also.length + 1} places` : placeOf(first.region);
+    if (first.result === 'fail') {
+      scanned.fail += group.length;
+      found.push(measuredFinding({ title: `Low contrast text${also.length ? ' ' : ', '}${where}`, region, also, ...pair, min: first.need, by: 'automatic' }));
+    } else {
+      scanned.person += group.length;
+      checks.push({ title: `Text${also.length ? ' ' : ', '}${where}`, region, also, large: false, why: WHY[first.result], pair: first.result === 'uneven' ? null : pair, ratio: first.ratio });
+    }
+  }
+  found.sort((a, b) => a.ratio - b.ratio);
+  review.findings.push(...found);
+  open = found[0]?.id ?? null;
+  measure.disabled = false;
+  render();
+}
+
+function scanSummary() {
+  const { total, pass, fail, person } = scanned;
+  if (!total) return 'No text was found on a flat background, so nothing was measured automatically.';
+  const parts = [pass && `${pass} meet${pass === 1 ? 's' : ''} WCAG AA`, fail && `${fail} fall${fail === 1 ? 's' : ''} short`, person && `${person} need${person === 1 ? 's' : ''} a person to check`].filter(Boolean);
+  return `${plural(total, 'piece')} of text measured. ${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0]}.`;
+}
+
+/** One row per pair of colours that passed. The weakest reading speaks for the group. */
+function pairRow(group, extra = null) {
+  const weak = group.at(-1), swatch = el('span', { className: 'pair-swatch', 'aria-hidden': 'true' }, 'Aa');
+  Object.assign(swatch.style, { color: toHex(weak.text), background: toHex(weak.back) });
+  return el('li', { className: 'pair-row' }, swatch,
+    el('span', {}, `${formatRatio(weak.ratio)}, meets ${weak.ratio >= (weak.need === 3 ? 4.5 : 7) ? 'AA and AAA' : 'AA'}`, el('small', {}, `${toHex(weak.text)} on ${toHex(weak.back)}, ${plural(group.length, 'place')}`)), extra);
+}
+
+function outline(regions, className) {
+  return regions.map(r => { const node = el('span', { className, 'aria-hidden': 'true' }); onShot(node, r); shot.append(node); return node; });
+}
+
+function renderScan() {
+  if (!scanned) return;
+  $('[data-scan]').textContent = scanSummary();
+  const root = $('[data-passed]'), list = $('ul', root);
+  root.hidden = !scanned.passed.length;
+  if (list.children.length) return;
+  list.replaceChildren(...scanned.passed.map(group => pairRow(group, button('Show', e => {
+    const on = shown !== group;
+    $$('.place.passed', shot).forEach(node => node.remove());
+    $$('button', list).forEach(b => b.setAttribute('aria-pressed', 'false'));
+    shown = on ? group : null;
+    if (!on) return;
+    e.target.setAttribute('aria-pressed', 'true');
+    const nodes = outline(group.map(g => roomAround(g.region)), 'place passed'), seen = nodes.some(n => { const r = n.getBoundingClientRect(); return r.top > 70 && r.bottom < innerHeight; });
+    if (!seen) nodes[0].scrollIntoView({ block: 'center' });
+  }, 'btn-quiet', { 'aria-pressed': 'false', 'aria-label': `Show the text measuring ${formatRatio(group.at(-1).ratio)}` }))));
 }
 
 const between = (a, b) => ({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x) + 1, h: Math.abs(a.y - b.y) + 1 });
@@ -252,7 +342,7 @@ const measured = () => contrast(fromHex(colours.text.value), fromHex(colours.bac
 
 function showResult() {
   $(`[name="size"][value="${check?.large ? 3 : 4.5}"]`).checked = true;
-  title.value = check ? lowContrast(check) : '';
+  title.value = !check ? '' : check.why ? check.title.replace('Text', 'Low contrast text') : lowContrast(check);
   setError('new-title-error', '', title);
   updateResult();
   result.hidden = false;
@@ -291,7 +381,7 @@ result.addEventListener('submit', e => {
   const name = title.value.trim();
   setError('new-title-error', name ? '' : 'Name the finding, for example: Delivery note is hard to read.', title);
   if (!name) return title.focus();
-  const finding = measuredFinding({ title: name, region: box, text: colours.text.value, back: colours.back.value, min, found: Boolean(check) });
+  const finding = measuredFinding({ title: name, region: box, text: colours.text.value, back: colours.back.value, min, also: check?.also, by: check ? (check.why ? 'automatic' : 'ai') : 'hand' });
   checks = checks.filter(c => c !== check);
   review.findings.push(finding);
   open = finding.id;
@@ -302,11 +392,11 @@ result.addEventListener('submit', e => {
 
 const lowContrast = c => `${c.title.replace(/[.\s]+$/, '').slice(0, 65)}: low contrast`;
 
-/** A finding from two colours. found: the AI pointed at the text, the page measured it. */
-function measuredFinding({ title, region, text, back, min, found = false }) {
+/** A finding from two colours. by: who found the text, and the page measured it. also: other places with the same colours. */
+function measuredFinding({ title, region, also = [], text, back, min, by = 'hand' }) {
   const ratio = contrast(fromHex(text), fromHex(back)), better = nearestPassing(fromHex(text), fromHex(back), min);
   return {
-    id: nextId++, source: 'measured', found, category: 'Accessibility', title, severity: ratio < min / 1.5 ? 'major' : 'minor', status: 'open', note: '',
+    id: nextId++, source: 'measured', by, also, category: 'Accessibility', title, severity: ratio < min / 1.5 ? 'major' : 'minor', status: 'open', note: '',
     region, crop: cropOf(region), text, back, ratio, need: min,
     explanation: `The text measures ${formatRatio(ratio)} against its background. WCAG AA asks for at least ${min}:1 for text this size.`,
     suggestion: better ? `Change the text to ${toHex(better)}, which measures ${formatRatio(contrast(better, fromHex(back)))} on the same background.` : '',
@@ -314,7 +404,8 @@ function measuredFinding({ title, region, text, back, min, found = false }) {
 }
 const sourceOf = f => f.source === 'ai'
   ? `AI observation, ${f.confidence} confidence${f.edited ? ', edited' : ''}`
-  : `Measured check${f.found ? ', text found by AI' : ''}`;
+  : `Measured check${{ ai: ', text found by AI', automatic: ', automatic' }[f.by] ?? ''}`;
+const placesOf = f => [f.region, ...(f.also ?? [])];
 
 /* Findings */
 const card = id => $(`[data-finding="${id}"]`, list);
@@ -332,7 +423,7 @@ function focusFinding(id) {
 
 function render() {
   list.replaceChildren(...review.findings.map(findingCard));
-  $$('.region', shot).forEach(node => node.remove());
+  $$('.region, .place:not(.passed)', shot).forEach(node => node.remove());
   review.findings.forEach((f, i) => {
     const node = el('button', { type: 'button', className: 'region', 'data-box': f.id, 'aria-label': `Finding ${i + 1}: ${f.title}`, onclick: () => {
       card(f.id).open = true;
@@ -340,13 +431,18 @@ function render() {
       if (r.top < 0 || r.bottom > innerHeight) card(f.id).scrollIntoView({ block: 'center' });
     } }, el('i', { 'aria-hidden': 'true' }, String(i + 1)));
     onShot(node, f.region);
+    outline(f.also ?? [], 'place');
     shot.append(node);
     linkHover(card(f.id), node);
     linkHover(node, card(f.id));
   });
   const n = review.findings.length;
-  $('[data-count]').textContent = n ? `${n} finding${n > 1 ? 's' : ''}` : 'No findings yet';
-  $('[data-empty]').hidden = n > 0;
+  $('[data-count]').textContent = n ? `${n} finding${n > 1 ? 's' : ''}` : scanned?.total ? 'No findings' : 'No findings yet';
+  const empty = $('[data-empty]');
+  empty.hidden = n > 0 || !scanned;
+  empty.textContent = !scanned?.total ? 'Select “Measure by hand” and box some text.'
+    : scanned.pass === scanned.total ? 'All the text it could measure has enough contrast. This does not prove the page is accessible.' : 'Nothing is saved as a finding.';
+  renderScan();
   renderChecks();
   report();
   relayout();
@@ -388,7 +484,7 @@ function findingBody(f, i) {
     el('dl', { className: 'facts' },
       fact('Category', f.category),
       fact('Source', sourceOf(f)),
-      fact('Evidence', `Region ${i + 1}, ${f.region.w} × ${f.region.h} px`),
+      fact('Evidence', `Region ${i + 1}, ${f.region.w} × ${f.region.h} px${f.also?.length ? `, and ${plural(f.also.length, 'more place', 'more places')}` : ''}`),
       f.ratio ? fact('Colours', `${f.text} on ${f.back}`) : null),
     f.explanation ? el('p', {}, f.explanation) : null,
     f.suggestion ? el('p', {}, el('strong', {}, 'Suggested improvement:'), ` ${f.suggestion}`) : null,
@@ -507,13 +603,13 @@ const overlap = (a, b) => {
 /** Adds what the AI saw, measures the text it pointed at, and says what happened. */
 function addFromAi(answer) {
   const found = answer.findings.map(f => ({ ...f, id: nextId++, status: 'open', note: '', crop: cropOf(f.region) }));
-  let passed = 0, short = 0;
+  let passed = 0, short = 0, pick = 0;
   for (const c of answer.checks) {
-    if (review.findings.some(f => f.source === 'measured' && overlap(f.region, c.region) > 0.5)) continue;
+    if (review.findings.some(f => f.source === 'measured' && placesOf(f).some(r => overlap(r, c.region) > 0.5)) || checks.some(k => placesOf(k).some(r => overlap(r, c.region) > 0.5))) continue;
     const pair = twoColours(picking.ctx, c.region), min = c.large ? 3 : 4.5;
-    if (!pair) checks.push(c);
+    if (!pair) { checks.push(c); pick++; }
     else if (contrast(fromHex(pair.text), fromHex(pair.back)) >= min) passed++;
-    else { found.push(measuredFinding({ title: lowContrast(c), region: c.region, ...pair, min, found: true })); short++; }
+    else { found.push(measuredFinding({ title: lowContrast(c), region: c.region, ...pair, min, by: 'ai' })); short++; }
   }
   ai = 'done';
   review.findings.push(...found);
@@ -523,8 +619,8 @@ function addFromAi(answer) {
   if (answer.findings.length) parts.push(`${answer.findings.length} AI observation${s(answer.findings.length)} added. Check each one against the screenshot.`);
   if (short) parts.push(`${short} piece${s(short)} of faint text measured and added.`);
   if (passed) parts.push(`${passed} piece${s(passed)} of text looked faint but measured well enough.`);
-  if (checks.length) parts.push(`${checks.length} need${checks.length === 1 ? 's' : ''} you to pick the colours.`);
-  if (!found.length && !checks.length) parts.unshift('The AI found nothing significant. That does not prove the page has no problems.');
+  if (pick) parts.push(`${pick} need${pick === 1 ? 's' : ''} you to pick the colours.`);
+  if (!found.length && !pick) parts.unshift('The AI found nothing significant. That does not prove the page has no problems.');
   return parts.join(' ');
 }
 
@@ -532,13 +628,22 @@ function addFromAi(answer) {
 function renderChecks() {
   const root = $('[data-checks]');
   root.hidden = !checks.length;
-  root.replaceChildren(el('p', {}, el('strong', {}, 'Pick the colours yourself')), el('p', { className: 'field-help' }, 'The background of this text is not one flat colour, so it could not be measured automatically.'),
-    el('ul', {}, ...checks.map(c => el('li', {}, c.title, el('div', { className: 'row' },
+  root.replaceChildren(el('p', {}, el('strong', {}, 'Check these yourself')),
+    el('ul', {}, ...checks.map(c => el('li', {}, c.ratio && c.pair ? `${c.title}, ${formatRatio(c.ratio)}` : c.title, el('p', { className: 'field-help' }, c.why ?? WHY.uneven), el('div', { className: 'row' },
       button('Measure', () => {
         if (running) return;
         begin();
         check = c;
         finishBox(c.region);
+        if (c.pair) {
+          // Both colours are known already, so go straight to the result.
+          colours.text.value = c.pair.text;
+          colours.back.value = c.pair.back;
+          setStep(null);
+          showResult();
+          if (!stacked.matches) draft.scrollIntoView({ block: 'nearest' });
+          return;
+        }
         const r = canvas.getBoundingClientRect(), k = r.height / canvas.height;
         picking.move({ x: c.region.x + (c.region.w >> 1), y: c.region.y + (c.region.h >> 1) });
         if (r.top + c.region.y * k < 80 || r.top + (c.region.y + c.region.h) * k > innerHeight) draft.scrollIntoView({ block: 'center' });
@@ -570,13 +675,18 @@ function cropOf(r) {
 }
 
 function report() {
-  $('[data-report]').hidden = !review.findings.length;
+  $('[data-report]').hidden = !review.findings.length && !scanned?.total;
+  $('[data-sheet-checked]').hidden = !scanned?.total;
+  if (scanned?.total) {
+    $('[data-sheet-scan]').textContent = scanSummary();
+    $('[data-sheet-passed]').replaceChildren(...scanned.passed.map(group => pairRow(group)));
+  }
   const byAi = review.findings.some(f => f.source === 'ai');
   $('[data-sheet-kind]').textContent = byAi ? 'Screenshot review' : 'Contrast review';
   $('[data-sheet-scope]').textContent = byAi
     ? 'This report covers one screenshot. AI observations are suggestions to check, not test results. It does not show that the page is accessible.'
     : 'This report covers text contrast measured on one screenshot. It does not show that the page is accessible.';
-  $('[data-summary]').textContent = summarise(review.findings.map(f => f.status));
+  $('[data-summary]').textContent = review.findings.length ? summarise(review.findings.map(f => f.status)) : 'None';
   $('[data-sheet-findings]').replaceChildren(...review.findings.map((f, i) => {
     const c = f.crop, mark = el('span'), pc = v => `${v * 100}%`;
     Object.assign(mark.style, { left: pc(c.left), top: pc(c.top), width: pc(c.width), height: pc(c.height) });
@@ -585,7 +695,7 @@ function report() {
       el('div', {},
         el('h4', {}, `${i + 1}. ${f.title}`),
         el('p', { className: 'sheet-meta' }, el('span', { className: `sev sev-${f.severity}` }, SEVERITIES[f.severity]), el('span', { className: 'status', 'data-state': f.status }, LABELS[f.status])),
-        el('p', { className: 'sheet-measure' }, f.ratio ? `Measured ${formatRatio(f.ratio)}, needs ${f.need}:1. ${f.text} on ${f.back}` : `${f.category}. ${sourceOf(f)}`),
+        el('p', { className: 'sheet-measure' }, f.ratio ? `Measured ${formatRatio(f.ratio)}, needs ${f.need}:1. ${f.text} on ${f.back}${f.also?.length ? `. Found in ${f.also.length + 1} places` : ''}` : `${f.category}. ${sourceOf(f)}`),
         f.explanation ? el('p', {}, f.explanation) : null,
         f.suggestion ? el('p', {}, el('strong', {}, 'Suggested improvement:'), ` ${f.suggestion}`) : null,
         f.note ? el('p', { className: 'sheet-note' }, `Note: ${f.note}`) : null));
@@ -594,7 +704,7 @@ function report() {
 
 $('[data-print]').addEventListener('click', () => print());
 const pageTitle = document.title;
-addEventListener('beforeprint', () => { if (review.findings.length) document.title = `DesignFlow review, ${review.name}`; });
+addEventListener('beforeprint', () => { if (review.name) document.title = `DesignFlow review, ${review.name}`; });
 addEventListener('afterprint', () => { document.title = pageTitle; });
 
 // The review exists only here, so ask before it is lost.

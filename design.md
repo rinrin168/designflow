@@ -238,8 +238,13 @@ The word is always present. Status (accepted, dismissed, investigate) is text wi
 **Review page, `review.html`:** the working version of the workspace, for a person's own screenshot. Two states on one page.
 
 - **Setup:** choose a screenshot, name the page, say who uses it. "Start the review" is the primary button. The three answers are required and errors appear under their field.
-- **Review:** page name as the heading, then the workspace, then the report. The report appears with the first finding.
-- **Measuring bar:** stays at the top of the screenshot. It holds the primary button, "Measure contrast", then guides three steps: box the text, pick the text colour, pick the background. Escape or Cancel leaves at any step.
+- **Review:** page name as the heading, then the workspace, then the report. The report appears with the automatic check.
+- **Automatic check:** runs as soon as the review starts, in the browser, without AI. It finds shapes that look like text on a flat colour and measures each one. It cannot read words.
+  - **Falls short:** becomes a finding. The same weak colour in several places is one finding, with every place outlined.
+  - **Needs a person:** listed under "Check these yourself" when the text may count as large, reads just under the limit, or sits on an uneven background.
+  - **Passes:** listed under "Text that passed", with a swatch, ratio, AA or AAA, and a button that outlines the places in ink, not magenta. A good result is shown as a result, never as an empty panel.
+  - **Honest limits:** the page says it can miss text on photos and can count an icon as text. Setup asks for PNG, because JPEG blurs thin outlines into the text beside them. It never says the page is accessible.
+- **Measuring bar:** stays at the top of the screenshot. It holds "Measure by hand", outlined, for text the automatic check missed, then guides three steps: box the text, pick the text colour, pick the background. Escape or Cancel leaves at any step.
 - **Boxing text:** drag, or choose two opposite corners. Keyboard: arrow keys move, Shift moves faster, Enter sets a corner.
 - **Result:** the measured ratio, the ratio it needs and both colours. Body text needs 4.5:1 and large text needs 3:1. A pair that passes has nothing to report, so it cannot be saved as a finding.
 - **Text colour:** letter edges blend into the background and understate contrast, so the measurement uses the strongest colour within 3 px of the pick, inside the box. Very thin text may never reach its full colour in a screenshot, so the result can still read slightly low. The page says so, and both colours can be corrected.
@@ -247,12 +252,12 @@ The word is always present. Status (accepted, dismissed, investigate) is text wi
 - **Starting severity:** Major when the ratio is below two thirds of what it needs, otherwise Minor. The person can change it, and only a person sets Critical.
 - **Long screenshots:** shown at column width, never shrunk to fit the window. From 960px the findings stay in view while the screenshot scrolls, and the connector follows.
 - **Privacy:** everything stays in the tab. The page says that closing it loses the review, and the browser asks before leaving once a finding exists.
-- **Not published yet.** The public website leaves this page out until the AI review opens. `.github/collect-site.sh` lists every file that is published.
-- **Not linked from the website yet.** The AI review is marked "Not available yet" here unless the review service answers that it is ready.
+- **Published without the AI.** The automatic check is useful alone, so the page is public. `.github/collect-site.sh` lists every file that is published.
+- **Linked from the main buttons, the closing section and the footer.** The AI review is marked "Not available yet" here unless the review service answers that it is ready.
 
 **AI review, on the review page**
 
-- **Button:** "Run AI review", outlined, beside "Measure contrast". It appears only when the service is ready, and leaves after one successful run.
+- **Button:** "Run AI review", outlined, beside "Measure by hand". It appears only when the service is ready, and leaves after one successful run.
 - **Consent first:** a dialog says what is sent, to whom and how long it is kept, asks the person to cover personal details, and takes the access code. Nothing leaves the browser before "Send and review". The code is kept in memory only.
 - **While it runs:** a plain sentence and Cancel. No fake progress bar.
 - **Findings:** labelled "AI observation" with confidence. No ratio or other figure from the AI. Wording can be edited, which the label then shows, and the box can be redrawn.
@@ -317,7 +322,7 @@ Step 4 decision, 26 December 2026: no generated images are needed. The product v
 
 ## 11. Conversion essentials
 
-- **Main CTA:** "Check a screenshot's contrast". Goes to the contrast check on the page. The text beside the tool says full reviews are not available yet.
+- **Main CTA:** "Check a screenshot's contrast". Goes to the review page. The closing section keeps the quick check of one colour pair, links to the review page and says AI comments are not available yet. Its own button says "Choose a screenshot", because it opens a file and not the review page.
 - **Secondary CTA:** "See a sample report". Goes to the report preview.
 - **Navigation:** How it works, Example finding, Sample report, plus the main CTA.
 
