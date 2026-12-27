@@ -2,7 +2,7 @@
 import { createServer } from 'node:http';
 import { ReviewError } from './errors.js';
 import { readImage, MAX_BYTES } from './image.js';
-import { usableFindings } from './findings.js';
+import { usableAnswer } from './findings.js';
 import { accessCodes, dailyLimits } from './limits.js';
 import { siteFile, HEADERS } from './site.js';
 
@@ -10,7 +10,7 @@ const MAX_BODY = Math.ceil(MAX_BYTES * 4 / 3) + 4096;
 const USERS = ['mobile users', 'desktop users', 'mobile and desktop users'];
 
 /** analyse({ image, page, users, signal }) resolves to the AI's answer. Without it, reviews are unavailable. */
-export function createApp({ root, codes, usageFile, perPerson, total, analyse = null, atOnce = 3, timeout = 120_000, trustProxy = false, now = Date.now, log = console.log }) {
+export function createApp({ root, codes, usageFile, perPerson, total, analyse = null, atOnce = 3, timeout = 180_000, trustProxy = false, now = Date.now, log = console.log }) {
   const personFor = accessCodes(codes, now);
   const reserve = dailyLimits({ file: usageFile, perPerson, total, atOnce, now });
 
@@ -50,7 +50,7 @@ export function createApp({ root, codes, usageFile, perPerson, total, analyse = 
     try {
       const late = new Promise((_, reject) => { timer = setTimeout(() => { stop.abort(); reject(new ReviewError('timeout')); }, timeout); });
       const answer = await Promise.race([analyse({ image, page, users: body.users, signal: stop.signal }), late]);
-      return { findings: usableFindings(answer, image) };
+      return usableAnswer(answer, image);
     } catch (e) {
       free = e instanceof ReviewError && e.free;
       if (e instanceof ReviewError) throw e;

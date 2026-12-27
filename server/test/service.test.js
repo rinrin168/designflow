@@ -17,7 +17,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function start(t, options = {}) {
   const logs = [], usageFile = options.usageFile ?? join(mkdtempSync(join(tmpdir(), 'designflow-')), 'usage.json');
-  const app = createApp({ root, codes: [ANA, BEN], usageFile, perPerson: 10, total: 50, log: l => logs.push(l), analyse: async () => ({ findings: [finding()] }), ...options });
+  const app = createApp({ root, codes: [ANA, BEN], usageFile, perPerson: 10, total: 50, log: l => logs.push(l), analyse: async () => ({ findings: [finding()], faint_text: [] }), ...options });
   await new Promise(r => app.listen(0, '127.0.0.1', r));
   t.after(() => { app.closeAllConnections(); app.close(); });
   const base = `http://127.0.0.1:${app.address().port}`;
@@ -32,7 +32,7 @@ async function start(t, options = {}) {
 
 test('a good request returns checked findings', async t => {
   let seen;
-  const s = await start(t, { analyse: async input => { seen = input; return { findings: [finding(), finding({ region: null })] }; } });
+  const s = await start(t, { analyse: async input => { seen = input; return { findings: [finding(), finding({ region: null })], faint_text: [] }; } });
   const r = await s.review();
   assert.equal(r.status, 200);
   assert.equal(r.findings.length, 1);
@@ -102,7 +102,7 @@ test('a damaged usage file stops the start instead of removing the limit', () =>
 });
 test('one review at a time per person, and a few at once overall', async t => {
   let finish; const wait = new Promise(r => { finish = r; });
-  const s = await start(t, { atOnce: 1, analyse: async () => { await wait; return { findings: [] }; } });
+  const s = await start(t, { atOnce: 1, analyse: async () => { await wait; return { findings: [], faint_text: [] }; } });
   const first = s.review();
   await sleep(100);
   assert.equal((await s.review()).code, 'already_running');

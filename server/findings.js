@@ -4,6 +4,7 @@ import { ReviewError } from './errors.js';
 export const CATEGORIES = ['Accessibility', 'Visual hierarchy', 'Spacing', 'Alignment', 'Density', 'Readability'];
 export const CONFIDENCE = ['high', 'medium', 'low'];
 export const MAX_FINDINGS = 8;
+export const MAX_CHECKS = 6;
 const MIN_BOX = 4;
 
 // The AI observes, it does not measure. Figures come from our own checks.
@@ -34,10 +35,17 @@ function check(f, image) {
   return { title, category: f.category, severity: f.severity === 'minor' ? 'minor' : 'major', confidence: f.confidence, source: 'ai', region, explanation, suggestion };
 }
 
-/** An empty list is a real answer. A list where nothing survives the checks is not. */
-export function usableFindings(answer, image) {
-  if (!Array.isArray(answer?.findings)) throw new ReviewError('ai_unusable');
-  const kept = answer.findings.map(f => check(f, image)).filter(Boolean);
-  if (answer.findings.length && !kept.length) throw new ReviewError('ai_unusable');
-  return kept.slice(0, MAX_FINDINGS);
+/** Text for the page to measure. The AI only points at it. */
+function checkText(c, image) {
+  const title = text(c?.title, 80), region = regionIn(c?.region, image);
+  return title && region && !MEASUREMENT.test(title) ? { title, region, large: c.large === true } : null;
+}
+
+/** An empty review is a real answer. An answer where nothing survives the checks is not. */
+export function usableAnswer(answer, image) {
+  if (!Array.isArray(answer?.findings) || !Array.isArray(answer.faint_text)) throw new ReviewError('ai_unusable');
+  const findings = answer.findings.map(f => check(f, image)).filter(Boolean).slice(0, MAX_FINDINGS);
+  const checks = answer.faint_text.map(c => checkText(c, image)).filter(Boolean).slice(0, MAX_CHECKS);
+  if (answer.findings.length + answer.faint_text.length && !findings.length && !checks.length) throw new ReviewError('ai_unusable');
+  return { findings, checks };
 }

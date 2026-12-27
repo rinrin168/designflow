@@ -247,7 +247,17 @@ The word is always present. Status (accepted, dismissed, investigate) is text wi
 - **Starting severity:** Major when the ratio is below two thirds of what it needs, otherwise Minor. The person can change it, and only a person sets Critical.
 - **Long screenshots:** shown at column width, never shrunk to fit the window. From 960px the findings stay in view while the screenshot scrolls, and the connector follows.
 - **Privacy:** everything stays in the tab. The page says that closing it loses the review, and the browser asks before leaving once a finding exists.
-- **Not linked from the website yet.** The AI review is marked "Not available yet" here too.
+- **Not linked from the website yet.** The AI review is marked "Not available yet" here unless the review service answers that it is ready.
+
+**AI review, on the review page**
+
+- **Button:** "Run AI review", outlined, beside "Measure contrast". It appears only when the service is ready, and leaves after one successful run.
+- **Consent first:** a dialog says what is sent, to whom and how long it is kept, asks the person to cover personal details, and takes the access code. Nothing leaves the browser before "Send and review". The code is kept in memory only.
+- **While it runs:** a plain sentence and Cancel. No fake progress bar.
+- **Findings:** labelled "AI observation" with confidence. No ratio or other figure from the AI. Wording can be edited, which the label then shows, and the box can be redrawn.
+- **Faint text:** the AI only points at it. The page measures it and saves it as a measured check when it falls short. Where the background is not one flat colour, the page asks the person to pick the colours instead.
+- **Nothing found:** says so, and that this does not prove the page has no problems.
+- **Failure:** a sentence with the reason and what to do. Existing findings are untouched.
 
 **Footer:** wordmark, positioning line, navigation, availability note. No invented contact or social links.
 
@@ -336,7 +346,7 @@ Step 4 decision, 26 December 2026: no generated images are needed. The product v
 **Technical**
 
 - Fake success states, dead links, buttons that do nothing.
-- Libraries where a few lines will do. The site is static HTML, CSS and small JavaScript modules, with no build step. The review service in `server/` can serve it, but the site does not depend on it.
+- Libraries where a few lines will do. The site is static HTML, CSS and small JavaScript modules, with no build step. The review service in `server/` can serve it, but the site does not depend on it. The service uses one library, Anthropic's own.
 - Layout shift from fonts or images.
 - Content hidden until JavaScript runs.
 - Hover-only information, removed focus outlines, meaning carried by colour alone.

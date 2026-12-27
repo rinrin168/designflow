@@ -3,6 +3,8 @@ import { $, $$, onLayout, relayout, rel, wires, elbow } from './guides.js';
 import { contrast, formatRatio, fromHex, toHex, nearestPassing } from './colour.js';
 import { PICK, openImage, picker, dropTarget } from './picker.js';
 import { LABELS, ACTIONS, linkHover, summarise } from './review.js';
+import { twoColours } from './measure.js';
+import { aiReady, runAi } from './ai.js';
 
 // Beyond this a browser may refuse or blur the canvas, and a blurred pixel is a wrong measurement.
 const MAX_PIXELS = 16_777_216, MAX_SIDE = 8192;
@@ -77,10 +79,12 @@ form.addEventListener('submit', e => {
 
 /* Workspace */
 const ws = $('[data-workspace]'), body = $('.rv-body'), shot = $('[data-shot]'), canvas = $('[data-canvas]'), panel = $('[data-panel]');
-const draft = $('[data-draft]'), prompt = $('[data-prompt]'), measure = $('[data-measure]'), cancel = $('[data-cancel]');
+const draft = $('[data-draft]'), prompt = $('[data-prompt]'), measure = $('[data-measure]'), ask = $('[data-ai]'), cancel = $('[data-cancel]');
 const result = $('[data-result]'), list = $('[data-findings]'), notice = $('[data-notice]');
 const [path] = wires(body);
 let textAt = null, step = null, corner = null, box = null, press = null, dragged = false;
+let redraw = null, check = null, checks = [];     // a box being moved, a text check in progress, checks still to do
+let ai = 'off', running = null, accessCode = '';  // ai: off, ready or done. running: the way to cancel
 
 const picking = picker({ canvas, cross: $('[data-cross]'), loupe: $('[data-loupe]'), pick, active: () => step !== null, moved: at => { if (corner) drawDraft(between(corner, at)); } });
 
@@ -111,12 +115,20 @@ function drawDraft(r) { onShot(draft, r); draft.hidden = false; }
 
 /* Measuring: box the text, pick its colour, pick the background */
 const say = text => { prompt.textContent = text; };
+const stage = (n, text) => say(redraw ? text : `${n} of 3. ${text}`);
+
+/** Which buttons the bar shows. One job at a time. */
+function updateBar() {
+  const idle = step === null && result.hidden && !running;
+  measure.hidden = !idle;
+  ask.hidden = !idle || ai !== 'ready';
+  cancel.hidden = step === null && !running;
+}
 
 function setStep(next) {
   step = next;
   ws.classList.toggle('measuring', step !== null);
-  measure.hidden = step !== null;
-  cancel.hidden = step === null;
+  updateBar();
   if (step) {
     canvas.setAttribute('role', 'application');
     canvas.setAttribute('aria-label', 'Your screenshot. Use the arrow keys to move, Shift to move faster and Enter to choose a point.');
@@ -129,7 +141,10 @@ function setStep(next) {
   }
 }
 
-function begin() {
+function begin(moving = null) {
+  if (running) return;
+  redraw = moving;
+  check = null;
   result.hidden = true;
   notice.replaceChildren();
   corner = box = null;
@@ -139,16 +154,18 @@ function begin() {
   const r = canvas.getBoundingClientRect(), top = Math.max(r.top, 0), bottom = Math.min(r.bottom, innerHeight);
   if (bottom > top) picking.move({ x: canvas.width >> 1, y: Math.min(canvas.height - 1, Math.round(((top + bottom) / 2 - r.top) / r.height * canvas.height)) });
   setStep('box');
-  say(touch.matches ? '1 of 3. Tap one corner of the text.' : '1 of 3. Drag a box around the text, or choose one corner.');
+  const what = redraw ? 'evidence' : 'text';
+  stage(1, touch.matches ? `Tap one corner of the ${what}.` : `Drag a box around the ${what}, or choose one corner.`);
   canvas.focus({ preventScroll: true });
 }
 
 function stop() {
   setStep(null);
   say('');
-  corner = box = null;
+  corner = box = redraw = check = null;
   draft.hidden = true;
   result.hidden = true;
+  updateBar();
   relayout();
 }
 const leave = () => { stop(); measure.focus({ preventScroll: true }); };
@@ -157,7 +174,15 @@ function finishBox(r) {
   corner = null;
   if (r.w < MIN_BOX || r.h < MIN_BOX) {
     draft.hidden = true;
-    return say('1 of 3. That box is too small to be evidence. Choose a corner and try again.');
+    return stage(1, 'That box is too small to be evidence. Choose a corner and try again.');
+  }
+  if (redraw) {
+    const f = redraw;
+    Object.assign(f, { region: r, crop: cropOf(r) });
+    open = f.id;
+    stop();
+    render();
+    return focusFinding(f.id);
   }
   box = r;
   drawDraft(box);
@@ -171,7 +196,7 @@ function pick() {
     if (corner) return finishBox(between(corner, picking.at()));
     corner = picking.at();
     drawDraft(between(corner, corner));
-    say('1 of 3. Now choose the opposite corner.');
+    stage(1, 'Now choose the opposite corner.');
   } else if (step === 'text') {
     textAt = picking.at();
     setStep('back');
@@ -216,8 +241,8 @@ canvas.addEventListener('pointerup', e => {
 });
 canvas.addEventListener('pointercancel', () => { press = null; });
 
-measure.addEventListener('click', begin);
-cancel.addEventListener('click', leave);
+measure.addEventListener('click', () => begin());
+cancel.addEventListener('click', () => running ? running.abort() : leave());
 addEventListener('keydown', e => { if (e.key === 'Escape' && (step || !result.hidden)) leave(); });
 
 /* Result */
@@ -226,13 +251,12 @@ const need = () => Number($('[name="size"]:checked', result).value);
 const measured = () => contrast(fromHex(colours.text.value), fromHex(colours.back.value));
 
 function showResult() {
-  $('[name="size"][value="4.5"]').checked = true;
-  title.value = '';
+  $(`[name="size"][value="${check?.large ? 3 : 4.5}"]`).checked = true;
+  title.value = check ? lowContrast(check) : '';
   setError('new-title-error', '', title);
   updateResult();
   result.hidden = false;
-  // One primary button at a time.
-  measure.hidden = true;
+  updateBar();
   say('Measured. The result is in the findings panel.');
   panel.scrollTop = 0;
   const heading = $('[data-result-title]');
@@ -253,8 +277,12 @@ function updateResult() {
   $$('[data-save-only]').forEach(node => { node.hidden = pass; });
 }
 result.addEventListener('input', e => { if (e.target !== title) updateResult(); });
-$('[data-again]').addEventListener('click', begin);
-$('[data-discard]').addEventListener('click', leave);
+$('[data-again]').addEventListener('click', () => begin());
+$('[data-discard]').addEventListener('click', () => {
+  // Text that measured well needs nothing more, so it leaves the list.
+  if (check && measured() >= need()) { checks = checks.filter(c => c !== check); renderChecks(); }
+  leave();
+});
 
 result.addEventListener('submit', e => {
   e.preventDefault();
@@ -263,19 +291,30 @@ result.addEventListener('submit', e => {
   const name = title.value.trim();
   setError('new-title-error', name ? '' : 'Name the finding, for example: Delivery note is hard to read.', title);
   if (!name) return title.focus();
-  const text = colours.text.value, back = colours.back.value, better = nearestPassing(fromHex(text), fromHex(back), min);
-  const finding = {
-    id: nextId++, title: name, severity: ratio < min / 1.5 ? 'major' : 'minor', status: 'open', note: '', region: box, text, back, ratio, need: min,
-    explanation: `The text measures ${formatRatio(ratio)} against its background. WCAG AA asks for at least ${min}:1 for text this size.`,
-    suggestion: better ? `Change the text to ${toHex(better)}, which measures ${formatRatio(contrast(better, fromHex(back)))} on the same background.` : '',
-  };
-  finding.crop = cropOf(finding.region);
+  const finding = measuredFinding({ title: name, region: box, text: colours.text.value, back: colours.back.value, min, found: Boolean(check) });
+  checks = checks.filter(c => c !== check);
   review.findings.push(finding);
   open = finding.id;
   stop();
   render();
   focusFinding(finding.id);
 });
+
+const lowContrast = c => `${c.title.replace(/[.\s]+$/, '').slice(0, 65)}: low contrast`;
+
+/** A finding from two colours. found: the AI pointed at the text, the page measured it. */
+function measuredFinding({ title, region, text, back, min, found = false }) {
+  const ratio = contrast(fromHex(text), fromHex(back)), better = nearestPassing(fromHex(text), fromHex(back), min);
+  return {
+    id: nextId++, source: 'measured', found, category: 'Accessibility', title, severity: ratio < min / 1.5 ? 'major' : 'minor', status: 'open', note: '',
+    region, crop: cropOf(region), text, back, ratio, need: min,
+    explanation: `The text measures ${formatRatio(ratio)} against its background. WCAG AA asks for at least ${min}:1 for text this size.`,
+    suggestion: better ? `Change the text to ${toHex(better)}, which measures ${formatRatio(contrast(better, fromHex(back)))} on the same background.` : '',
+  };
+}
+const sourceOf = f => f.source === 'ai'
+  ? `AI observation, ${f.confidence} confidence${f.edited ? ', edited' : ''}`
+  : `Measured check${f.found ? ', text found by AI' : ''}`;
 
 /* Findings */
 const card = id => $(`[data-finding="${id}"]`, list);
@@ -308,6 +347,7 @@ function render() {
   const n = review.findings.length;
   $('[data-count]').textContent = n ? `${n} finding${n > 1 ? 's' : ''}` : 'No findings yet';
   $('[data-empty]').hidden = n > 0;
+  renderChecks();
   report();
   relayout();
 }
@@ -344,18 +384,20 @@ function findingBody(f, i) {
     report();
   }, 'btn-quiet', { 'data-set': k, 'aria-pressed': String(f.status === k) }));
   return el('div', { className: 'f-body' },
-    el('p', { className: 'value' }, el('span', {}, formatRatio(f.ratio)), ' ', el('small', {}, `needs ${f.need}:1`)),
+    f.ratio ? el('p', { className: 'value' }, el('span', {}, formatRatio(f.ratio)), ' ', el('small', {}, `needs ${f.need}:1`)) : null,
     el('dl', { className: 'facts' },
-      fact('Category', 'Accessibility'),
-      fact('Source', 'Measured check'),
+      fact('Category', f.category),
+      fact('Source', sourceOf(f)),
       fact('Evidence', `Region ${i + 1}, ${f.region.w} × ${f.region.h} px`),
-      fact('Colours', `${f.text} on ${f.back}`)),
+      f.ratio ? fact('Colours', `${f.text} on ${f.back}`) : null),
     f.explanation ? el('p', {}, f.explanation) : null,
     f.suggestion ? el('p', {}, el('strong', {}, 'Suggested improvement:'), ` ${f.suggestion}`) : null,
     el('div', { className: 'decide' },
       el('div', { className: 'decide-buttons', role: 'group', 'aria-label': `Decision on finding ${i + 1}` }, ...choices),
       el('label', {}, 'Note', el('input', { type: 'text', maxLength: 160, autocomplete: 'off', value: f.note, oninput: e => { f.note = e.target.value.trim(); report(); } }))),
-    button('Edit finding', () => { editing = f.id; render(); $('input', card(f.id)).focus(); }, 'btn-quiet', { 'data-edit': '' }));
+    el('div', { className: 'row' },
+      button('Edit finding', () => { editing = f.id; render(); $('input', card(f.id)).focus(); }, 'btn-quiet', { 'data-edit': '' }),
+      f.source === 'ai' ? button('Redraw box', () => begin(f), 'btn-quiet', { 'data-redraw': '' }) : null));
 }
 
 function editForm(f) {
@@ -373,14 +415,16 @@ function editForm(f) {
     const value = name.value.trim();
     setError(id('error'), value ? '' : 'Name the finding.', name);
     if (!value) return name.focus();
-    Object.assign(f, { title: value, severity: severity.value, explanation: why.value.trim(), suggestion: next.value.trim() });
+    const words = { title: value, severity: severity.value, explanation: why.value.trim(), suggestion: next.value.trim() };
+    if (Object.entries(words).some(([k, v]) => f[k] !== v)) f.edited = true;
+    Object.assign(f, words);
     done();
   } },
     titleField,
     field('severity', 'Severity', severity),
     field('why', 'Explanation', why),
     field('next', 'Suggested improvement', next),
-    el('p', { className: 'field-help' }, `The measured ${formatRatio(f.ratio)}, its colours and its region cannot be edited.`),
+    f.ratio ? el('p', { className: 'field-help' }, `The measured ${formatRatio(f.ratio)}, its colours and its region cannot be edited.`) : null,
     el('div', { className: 'row' },
       el('button', { type: 'submit', className: 'btn btn-secondary btn-small' }, 'Save changes'),
       button('Cancel', done),
@@ -401,6 +445,105 @@ function remove(f) {
   });
   notice.replaceChildren(el('span', {}, 'Finding deleted.'), undo);
   undo.focus();
+}
+
+/* AI review */
+const consent = $('[data-consent]'), codeInput = $('#access-code');
+
+aiReady().then(ready => {
+  if (!ready) return;
+  ai = 'ready';
+  $('[data-ai-status]').textContent = 'Works here with an access code';
+  $('[data-privacy]').textContent = 'Your image stays in this browser tab while you measure contrast. It leaves only if you choose the AI review and agree to send it.';
+  updateBar();
+});
+
+function askConsent(message = '') {
+  codeInput.value = accessCode;
+  setError('code-error', message, codeInput);
+  consent.showModal();
+  codeInput.focus();
+}
+ask.addEventListener('click', () => askConsent());
+$('[data-consent-close]').addEventListener('click', () => consent.close());
+$('form', consent).addEventListener('submit', e => {
+  e.preventDefault();
+  accessCode = codeInput.value.trim();
+  setError('code-error', accessCode ? '' : 'Enter the access code you were given.', codeInput);
+  if (!accessCode) return codeInput.focus();
+  consent.close();
+  aiReview();
+});
+
+async function aiReview() {
+  running = new AbortController();
+  notice.replaceChildren();
+  updateBar();
+  say('The AI is reviewing your screenshot. This can take up to three minutes.');
+  cancel.focus({ preventScroll: true });
+  let message, failure = null;
+  try { message = addFromAi(await runAi({ canvas, page: review.name, users: review.users, code: accessCode, signal: running.signal })); }
+  catch (e) {
+    failure = e;
+    // Only our own messages are written for people.
+    message = e.code ? e.message : 'The AI review did not work this time. Try again in a few minutes.';
+    if (!e.code) console.error(e);
+  }
+  running = null;
+  if (failure?.code === 'unavailable') ai = 'off';
+  say('');
+  updateBar();
+  if (failure?.code === 'wrong_code') return askConsent(message);
+  notice.replaceChildren(el('span', {}, message));
+  (ask.hidden ? measure : ask).focus({ preventScroll: true });
+  if (stacked.matches) notice.scrollIntoView({ block: 'center' });
+}
+
+const overlap = (a, b) => {
+  const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+  return w > 0 && h > 0 ? w * h / Math.min(a.w * a.h, b.w * b.h) : 0;
+};
+
+/** Adds what the AI saw, measures the text it pointed at, and says what happened. */
+function addFromAi(answer) {
+  const found = answer.findings.map(f => ({ ...f, id: nextId++, status: 'open', note: '', crop: cropOf(f.region) }));
+  let passed = 0, short = 0;
+  for (const c of answer.checks) {
+    if (review.findings.some(f => f.source === 'measured' && overlap(f.region, c.region) > 0.5)) continue;
+    const pair = twoColours(picking.ctx, c.region), min = c.large ? 3 : 4.5;
+    if (!pair) checks.push(c);
+    else if (contrast(fromHex(pair.text), fromHex(pair.back)) >= min) passed++;
+    else { found.push(measuredFinding({ title: lowContrast(c), region: c.region, ...pair, min, found: true })); short++; }
+  }
+  ai = 'done';
+  review.findings.push(...found);
+  if (found.length) open = found[0].id;
+  render();
+  const s = n => n === 1 ? '' : 's', parts = [];
+  if (answer.findings.length) parts.push(`${answer.findings.length} AI observation${s(answer.findings.length)} added. Check each one against the screenshot.`);
+  if (short) parts.push(`${short} piece${s(short)} of faint text measured and added.`);
+  if (passed) parts.push(`${passed} piece${s(passed)} of text looked faint but measured well enough.`);
+  if (checks.length) parts.push(`${checks.length} need${checks.length === 1 ? 's' : ''} you to pick the colours.`);
+  if (!found.length && !checks.length) parts.unshift('The AI found nothing significant. That does not prove the page has no problems.');
+  return parts.join(' ');
+}
+
+/** Text the page could not measure alone, usually because it sits on a photo or gradient. */
+function renderChecks() {
+  const root = $('[data-checks]');
+  root.hidden = !checks.length;
+  root.replaceChildren(el('p', {}, el('strong', {}, 'Pick the colours yourself')), el('p', { className: 'field-help' }, 'The background of this text is not one flat colour, so it could not be measured automatically.'),
+    el('ul', {}, ...checks.map(c => el('li', {}, c.title, el('div', { className: 'row' },
+      button('Measure', () => {
+        if (running) return;
+        begin();
+        check = c;
+        finishBox(c.region);
+        const r = canvas.getBoundingClientRect(), k = r.height / canvas.height;
+        picking.move({ x: c.region.x + (c.region.w >> 1), y: c.region.y + (c.region.h >> 1) });
+        if (r.top + c.region.y * k < 80 || r.top + (c.region.y + c.region.h) * k > innerHeight) draft.scrollIntoView({ block: 'center' });
+      }, 'btn-quiet', { 'aria-label': `Measure ${c.title}` }),
+      button('Skip', () => { checks = checks.filter(x => x !== c); renderChecks(); relayout(); measure.focus({ preventScroll: true }); }, 'btn-quiet', { 'aria-label': `Skip ${c.title}` }))))));
 }
 
 /** Connector from the open finding to its evidence. */
@@ -428,6 +571,11 @@ function cropOf(r) {
 
 function report() {
   $('[data-report]').hidden = !review.findings.length;
+  const byAi = review.findings.some(f => f.source === 'ai');
+  $('[data-sheet-kind]').textContent = byAi ? 'Screenshot review' : 'Contrast review';
+  $('[data-sheet-scope]').textContent = byAi
+    ? 'This report covers one screenshot. AI observations are suggestions to check, not test results. It does not show that the page is accessible.'
+    : 'This report covers text contrast measured on one screenshot. It does not show that the page is accessible.';
   $('[data-summary]').textContent = summarise(review.findings.map(f => f.status));
   $('[data-sheet-findings]').replaceChildren(...review.findings.map((f, i) => {
     const c = f.crop, mark = el('span'), pc = v => `${v * 100}%`;
@@ -437,7 +585,7 @@ function report() {
       el('div', {},
         el('h4', {}, `${i + 1}. ${f.title}`),
         el('p', { className: 'sheet-meta' }, el('span', { className: `sev sev-${f.severity}` }, SEVERITIES[f.severity]), el('span', { className: 'status', 'data-state': f.status }, LABELS[f.status])),
-        el('p', { className: 'sheet-measure' }, `Measured ${formatRatio(f.ratio)}, needs ${f.need}:1. ${f.text} on ${f.back}`),
+        el('p', { className: 'sheet-measure' }, f.ratio ? `Measured ${formatRatio(f.ratio)}, needs ${f.need}:1. ${f.text} on ${f.back}` : `${f.category}. ${sourceOf(f)}`),
         f.explanation ? el('p', {}, f.explanation) : null,
         f.suggestion ? el('p', {}, el('strong', {}, 'Suggested improvement:'), ` ${f.suggestion}`) : null,
         f.note ? el('p', { className: 'sheet-note' }, `Note: ${f.note}`) : null));
@@ -450,4 +598,4 @@ addEventListener('beforeprint', () => { if (review.findings.length) document.tit
 addEventListener('afterprint', () => { document.title = pageTitle; });
 
 // The review exists only here, so ask before it is lost.
-addEventListener('beforeunload', e => { if (review.findings.length) e.preventDefault(); });
+addEventListener('beforeunload', e => { if (review.findings.length || running) e.preventDefault(); });

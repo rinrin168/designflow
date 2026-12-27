@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readImage } from '../image.js';
-import { usableFindings } from '../findings.js';
+import { usableAnswer } from '../findings.js';
 import { finding } from './answers.js';
 
 const file = name => readFileSync(new URL(`files/${name}`, import.meta.url));
 const code = c => e => e.code === c;
 const screen = { width: 400, height: 800 };
+const usableFindings = (a, s) => usableAnswer(a && typeof a === 'object' ? { faint_text: [], ...a } : a, s).findings;
 const one = more => usableFindings({ findings: [finding(more)] }, screen);
 
 for (const [name, type] of [['screen.png', 'image/png'], ['screen.jpg', 'image/jpeg'], ['screen.webp', 'image/webp'], ['screen-lossy.webp', 'image/webp']]) {
@@ -48,3 +49,9 @@ test('returns at most 8, and keeps the good ones among bad', () => {
   assert.equal(usableFindings({ findings: [finding(), null, finding({ region: null })] }, screen).length, 1);
 });
 test('refuses answers in the wrong shape', () => { for (const a of [null, 'text', {}, { findings: 'none' }]) assert.throws(() => usableFindings(a, screen), code('ai_unusable')); });
+test('passes on faint text to measure, without any figure from the AI', () => {
+  const faint = more => ({ title: 'Delivery note', region: { x: 20, y: 500, width: 200, height: 20 }, large: false, ...more });
+  assert.deepEqual(usableAnswer({ findings: [], faint_text: [faint(), faint({ region: null }), faint({ title: 'Note at 2.8:1' })] }, screen),
+    { findings: [], checks: [{ title: 'Delivery note', region: { x: 20, y: 500, w: 200, h: 20 }, large: false }] });
+  assert.throws(() => usableAnswer({ findings: [], faint_text: [faint({ region: null })] }, screen), code('ai_unusable'));
+});

@@ -33,10 +33,10 @@
     <div class="setup-text">
       <h1 class="page-title" id="setup-title">Review a screenshot</h1>
       <p class="lead">Mark the text you are unsure about and measure its contrast. Save what falls short, decide on each finding and print the report.</p>
-      <p>Your image stays in this browser tab. It is not sent to a server or stored.</p>
+      <p data-privacy>Your image stays in this browser tab. It is not sent to a server or stored.</p>
       <div class="availability">
         <p><strong>Contrast review</strong> Works here now</p>
-        <p><strong>AI review</strong> Not available yet</p>
+        <p><strong>AI review</strong> <span data-ai-status>Not available yet</span></p>
       </div>
     </div>
 
@@ -90,6 +90,7 @@
         <div class="rv-canvas">
           <div class="rv-bar">
             <button class="btn btn-primary btn-small" type="button" data-measure>Measure contrast</button>
+            <button class="btn btn-secondary btn-small" type="button" data-ai hidden>Run AI review</button>
             <p class="picker-step" data-prompt aria-live="polite"></p>
             <button class="btn-quiet" type="button" data-cancel hidden>Cancel</button>
           </div>
@@ -134,6 +135,7 @@
           <h2 class="ws-count" data-count>No findings yet</h2>
           <p class="rv-empty" data-empty>Select “Measure contrast” and box some text. If the contrast falls short, you can save it here with its evidence.</p>
           <div class="rv-notice" role="status" data-notice></div>
+          <div class="rv-checks" data-checks hidden></div>
           <div data-findings></div>
         </div>
       </div>
@@ -150,7 +152,7 @@
     <article class="sheet" aria-label="Report">
       <header>
         <p class="sheet-brand">DesignFlow</p>
-        <p class="caption">Contrast review</p>
+        <p class="caption" data-sheet-kind>Contrast review</p>
         <h3 data-sheet-title></h3>
         <dl class="facts">
           <div><dt>Context</dt><dd data-sheet-context></dd></div>
@@ -160,9 +162,30 @@
         </dl>
       </header>
       <ol class="sheet-findings" data-sheet-findings></ol>
-      <p class="sheet-scope">This report covers text contrast measured on one screenshot. It does not show that the page is accessible.</p>
+      <p class="sheet-scope" data-sheet-scope>This report covers text contrast measured on one screenshot. It does not show that the page is accessible.</p>
     </article>
   </section>
+
+  <dialog class="consent" data-consent aria-labelledby="consent-title">
+    <form method="dialog" novalidate>
+      <h2 class="ws-heading" id="consent-title">Send this screenshot for an AI review?</h2>
+      <p>Your screenshot, the page name and the audience go to the DesignFlow server, then to Anthropic, whose AI reads them.</p>
+      <ul>
+        <li>DesignFlow does not store them.</li>
+        <li>Anthropic keeps them for 30 days. It may keep them longer for legal or safety reasons.</li>
+        <li>Cover names, addresses, payment details and anything private before you send.</li>
+      </ul>
+      <div class="field">
+        <label for="access-code">Access code</label>
+        <input type="password" id="access-code" maxlength="200" autocomplete="off" spellcheck="false" aria-describedby="code-error">
+        <p class="field-error" id="code-error" role="alert" hidden></p>
+      </div>
+      <div class="row">
+        <button class="btn btn-primary btn-small" type="submit">Send and review</button>
+        <button class="btn-quiet" type="button" data-consent-close>Do not send</button>
+      </div>
+    </form>
+  </dialog>
 </main>
 
 <footer class="footer rv-footer">

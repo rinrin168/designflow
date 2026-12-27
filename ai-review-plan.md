@@ -1,6 +1,6 @@
 # AI review plan
 
-Status, 27 December 2026: stages 1 and 2 are built and tested. The server is not connected to an AI or to the review page yet. Stages 3 to 5 are not built. `design.md` stays the source of truth for the website, and the site keeps saying "Not available yet" until stage 4 is passed.
+Status, 27 December 2026: stages 1 and 2 are built and tested. Stage 3 is built and tested with example answers, but no real AI review has run yet because the key is not in place. Stages 4 and 5 are not built. `design.md` stays the source of truth for the website, and the site keeps saying "Not available yet" until stage 4 is passed.
 
 ## Goal
 
