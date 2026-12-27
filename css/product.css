@@ -114,6 +114,7 @@ dt { color: var(--soft); }
 /* Contrast check */
 .tool { background: var(--surface); color: var(--ink); padding: clamp(20px, 3vw, 36px); }
 .drop { display: grid; justify-items: center; align-content: center; gap: 16px; min-height: 280px; padding: 32px 20px; border: 1.5px dashed var(--control); text-align: center; }
+@media (max-width: 639px) { .drop { padding-inline: 8px; } .drop .btn { padding-inline: 16px; text-wrap: balance; } }
 .drop.over { background: var(--accent-tint); border: 2px solid var(--accent); }
 .drop p { color: var(--soft); }
 .drop input:focus-visible + label { outline: 3px solid var(--ink); outline-offset: 3px; }

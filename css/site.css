@@ -80,6 +80,7 @@ h3 { font-size: var(--t-h3); line-height: 1.15; letter-spacing: -0.015em; }
   transition: background-color 120ms, color 120ms;
 }
 .btn:active { transform: translateY(1px); }
+.hero .actions .btn { padding-inline: 16px; }
 .btn-primary { background: var(--accent); color: var(--on-accent); }
 .btn-primary:hover, .btn-primary:active { background: var(--accent-deep); }
 .btn-secondary { border-color: var(--ink); }

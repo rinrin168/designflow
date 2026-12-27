@@ -45,7 +45,7 @@ The hero finding must work for both: a visual problem with a measured value.
 
 **Secondary users:** freelance designers and small agencies who prepare audit reports; product managers who need a structured overview.
 
-**Primary conversion action:** Upload your first screenshot.
+**Primary conversion action:** Check a screenshot's contrast. It returns to "Upload your first screenshot" when full reviews open.
 
 **What visitors need to know, in order**
 
@@ -207,7 +207,7 @@ With `prefers-reduced-motion`, everything appears in its final state.
 - Primary: `--accent` fill, `--on-accent` text, 600 weight, 48px tall, 2px corners. Hover and pressed: `--accent-deep`. One per view.
 - Secondary: 1.5px `--ink` outline and ink text. Hover: ink fill with light text.
 - Quiet, inside the product: text on `--surface` with a `--control` border.
-- Labels state the action: "Upload your first screenshot", never "Get started".
+- Labels state the action: "Check a screenshot's contrast", never "Get started". A label never suggests more than the site can do today.
 
 **Links:** ink with a 1px underline, offset 3px. The underline thickens on hover.
 
@@ -317,7 +317,7 @@ Step 4 decision, 26 December 2026: no generated images are needed. The product v
 
 ## 11. Conversion essentials
 
-- **Main CTA:** "Upload your first screenshot". Goes to the contrast check on the page.
+- **Main CTA:** "Check a screenshot's contrast". Goes to the contrast check on the page. The text beside the tool says full reviews are not available yet.
 - **Secondary CTA:** "See a sample report". Goes to the report preview.
 - **Navigation:** How it works, Example finding, Sample report, plus the main CTA.
 
